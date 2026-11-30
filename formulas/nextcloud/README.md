@@ -18,8 +18,9 @@ reached as `https://cloud.home.<domain>` through edge.
     `setpriv` (the NAS squashes root), mode 0770 (Nextcloud insists),
   - `secrets_dir` (0700 root) with `admin_password` and `db_password` as 0444 files, bound to
     `/run/secrets` and read through the image's `*_FILE` support — only on the first start.
-  - the post-installation hook (`hooks_dir`): background jobs → Cron, maintenance window
-    01:00 UTC, `default_phone_region`, installs `apps` (calendar, contacts, notes, user_oidc).
+  - the post-installation hook (`hooks_dir`): background jobs → Cron,
+    `allow_local_remote_servers` (Authentik is on a LAN address — without it the SSO login
+    fails with "Could not reach the OpenID Connect provider"), maintenance window 01:00 UTC, `default_phone_region`, installs `apps` (calendar, contacts, notes, user_oidc).
 - `nextcloud.container` — network `nextcloud` and on it `nextcloud-postgres`
   (`postgres:18.x-alpine`), `nextcloud-valkey` (no password, no published port), and `nextcloud`
   on `http_port` (8080 → 80). The entrypoint runs as root inside (a sub-UID on the host), copies
@@ -76,12 +77,14 @@ ssh -t -i ~/.ssh/homelab debian@192.168.178.26 sudo podman exec -it --user 33 ne
 
 1. **SSO** (Authentik provider `nextcloud`, callback `/apps/user_oidc/code`):
    ```sh
-   occ user_oidc:provider Authentik --clientid=nextcloud \
-     --clientsecret='<authentik/oidc-nextcloud client_secret>' \
+   NC_OIDC_SECRET=<authentik/oidc-nextcloud client_secret>   # via env, never as an argument
+   podman exec -e NC_OIDC_SECRET --user 33 nextcloud php occ user_oidc:provider Authentik \
+     --clientid=nextcloud --clientsecret-env=NC_OIDC_SECRET \
      --discoveryuri=https://auth.home.<domain>/application/o/nextcloud/.well-known/openid-configuration \
-     --unique-uid=0 --mapping-uid=preferred_username --mapping-display-name=name --mapping-email=email
-   occ config:app:set --value=0 user_oidc allow_multiple_user_backends   # optional: SSO only on the login page
+     --unique-uid=0 --mapping-uid=preferred_username --mapping-display-name=name --mapping-email=email \
+     --check-bearer=0 --send-id-token-hint=1
    ```
+   Done 2026-11-30 (provider ID 1).
    Then make the SSO user admin: `occ group:adduser admin <user>`. Keep the local `admin` as a
    fallback.
 2. **Phone profiles / laptop**: Nextcloud app + DAVx5 (calendar, contacts) per profile, each with

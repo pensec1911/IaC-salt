@@ -7,6 +7,10 @@ occ() { php /var/www/html/occ "$@"; }
 
 # Background jobs from the host's nextcloud-cron.timer.
 occ background:cron
+# The SSO provider (Authentik) is reached through edge, a LAN address —
+# Nextcloud blocks requests to private IPs by default ("violates local
+# access rules").
+occ config:system:set allow_local_remote_servers --type=boolean --value=true
 # Expensive jobs (cleanup, previews) at night: 01:00–05:00 UTC.
 occ config:system:set maintenance_window_start --type=integer --value=1
 {%- if nextcloud.default_phone_region %}
