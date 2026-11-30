@@ -1,6 +1,7 @@
 {#- formulas/authentik on edge, behind Caddy at https://auth.<edge domain>.
    Secrets in OpenBao authentik/app (formulas/authentik README). #}
 {%- from 'edge-routes.jinja' import edge, urls %}
+{%- from 'features.jinja' import features %}
 authentik:
   lookup:
     domain: {{ edge.domain }}
@@ -14,9 +15,13 @@ authentik:
     {'slug': 'grafana', 'name': 'Grafana', 'route': 'grafana', 'callback': '/login/generic_oauth'},
     {'slug': 'forgejo', 'name': 'Forgejo', 'route': 'git', 'callback': '/user/oauth2/authentik/callback'},
     {'slug': 'netbox', 'name': 'NetBox', 'route': 'netbox', 'callback': '/oauth/complete/oidc/'},
-    {'slug': 'paperless', 'name': 'Paperless', 'route': 'docs', 'callback': '/accounts/oidc/authentik/login/callback/'},
     {'slug': 'patchmon', 'name': 'PatchMon', 'route': 'patchmon', 'callback': '/api/v1/auth/oidc/callback', 'verified_email': True},
+    {'slug': 'nextcloud', 'name': 'Nextcloud', 'route': 'cloud', 'callback': '/apps/user_oidc/code'},
 ] %}
+{#- Off: the blueprint stops managing the provider; Authentik keeps it. #}
+{%- if features.paperless %}
+{%-   do oidc_apps.append({'slug': 'paperless', 'name': 'Paperless', 'route': 'docs', 'callback': '/accounts/oidc/authentik/login/callback/'}) %}
+{%- endif %}
     oidc_apps:
 {%- for a in oidc_apps %}
       - slug: {{ a.slug }}

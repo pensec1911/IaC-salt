@@ -10,6 +10,7 @@ Maintained by hand and by the `roadmap-curator` agent (`.claude/agents/`).
 ## Next up (agreed order)
 
 Agreed 2026-11-27: Paperless first (shipped 2026-11-27, formulas/paperless on `docs`), then Nextcloud on the same VM.
+2026-11-30: Paperless switched off (`features.paperless`, data kept) — Nextcloud first (fits Obsidian better); `formulas/nextcloud` built, own Postgres instead of Paperless'. Delete item 1 once it runs; the Paperless link below waits until Paperless is back on.
 
 ### 1. Nextcloud (files, calendar, contacts across phone profiles)
 

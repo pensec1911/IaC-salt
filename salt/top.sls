@@ -1,5 +1,6 @@
 {#- pillar/features.jinja switches, exported by pillar/GLOBAL.sls. #}
 {%- set wazuh = salt['pillar.get']('features:wazuh', False) %}
+{%- set paperless = salt['pillar.get']('features:paperless', False) %}
 base:
   'salt-master':
     - users
@@ -177,7 +178,7 @@ base:
     - authentik
     - backup
 
-  # Paperless-ngx (later Nextcloud), documents on the NAS share.
+  # Nextcloud (+ Paperless-ngx, switched off for now), data on the NAS.
   'docs':
     - users
     - ntp
@@ -194,7 +195,12 @@ base:
     - podman
     - cadvisor
     - alloy
+{%- if paperless %}
     - paperless
+{%- else %}
+    - paperless.disabled
+{%- endif %}
+    - nextcloud
     - backup
 
   # OCI A1 (arm64), Headscale. Erreicht das LAN nur durch den WireGuard-Tunnel

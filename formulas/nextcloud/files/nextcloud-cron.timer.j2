@@ -1,0 +1,11 @@
+{%- from "nextcloud/map.jinja" import nextcloud with context -%}
+# Managed by Salt (formulas/nextcloud) — do not edit.
+[Unit]
+Description=Nextcloud background jobs every {{ nextcloud.cron_interval }}
+
+[Timer]
+OnBootSec={{ nextcloud.cron_interval }}
+OnUnitActiveSec={{ nextcloud.cron_interval }}
+
+[Install]
+WantedBy=timers.target
