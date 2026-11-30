@@ -48,8 +48,11 @@ include:
 {#- The entrypoint installs Nextcloud on the first start (admin + DB from
    the *_FILE secrets, then the post-installation hook) and runs
    `occ upgrade` when the image is newer than the installed version — one
-   major at a time (README "Upgrades"). The OVERWRITE*/TRUSTED_PROXIES env
-   is read on every request by the image's reverse-proxy.config.php. #}
+   major at a time (README "Upgrades"). OVERWRITECLIURL/TRUSTED_PROXIES go
+   through the image's reverse-proxy.config.php. No OVERWRITEPROTOCOL: it
+   would force https redirects on direct :80 requests too (the upstream
+   probe then speaks TLS to plain http) — https comes from edge's
+   X-Forwarded-Proto, believed because edge is a trusted proxy. #}
 {%- set url_host = nextcloud.url.split('://')[-1].split('/')[0].split(':')[0] %}
 {%- set env = {
     'NEXTCLOUD_ADMIN_USER': nextcloud.admin_user,
@@ -61,7 +64,6 @@ include:
     'POSTGRES_USER': nextcloud.db_user,
     'POSTGRES_PASSWORD_FILE': '/run/secrets/db_password',
     'REDIS_HOST': nextcloud.valkey_container_name,
-    'OVERWRITEPROTOCOL': 'https',
     'OVERWRITECLIURL': nextcloud.url,
     'TZ': nextcloud.timezone,
 } %}

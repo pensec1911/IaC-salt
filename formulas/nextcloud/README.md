@@ -29,8 +29,11 @@ reached as `https://cloud.home.<domain>` through edge.
 - `nextcloud.cron` — `nextcloud-cron.timer` (every 5 min) → `podman exec --user 33 nextcloud php
   -f /var/www/html/cron.php`.
 
-Reverse proxy: `OVERWRITEPROTOCOL=https`, `OVERWRITECLIURL=<url>`, `TRUSTED_PROXIES=<edge>` — the
-image's `reverse-proxy.config.php` reads them on every request. `NEXTCLOUD_TRUSTED_DOMAINS` only
+Reverse proxy: `OVERWRITECLIURL=<url>`, `TRUSTED_PROXIES=<edge>`; https comes from edge's
+`X-Forwarded-Proto`. **No `OVERWRITEPROTOCOL`**: it forces https redirects on direct requests too,
+and the blackbox upstream probe (plain http on :8080) then fails. The installer copies the
+`OVERWRITE*` env into `config.php` — removing the env doesn't remove it there
+(`occ config:system:delete overwriteprotocol`, done 2026-11-30). `NEXTCLOUD_TRUSTED_DOMAINS` only
 at install; later: `occ config:system:set trusted_domains 2 --value=<host>`.
 
 ## Pillar
