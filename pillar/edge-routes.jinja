@@ -66,7 +66,7 @@
     {'name': 'it-tools',     'upstream': 'http://192.168.178.25:8082', 'auth': 'forward'},
     {'name': 'git',          'upstream': 'http://192.168.178.29:3000', 'auth': 'oidc'},
     {'name': 'netbox',       'upstream': 'http://192.168.178.29:8000', 'auth': 'oidc'},
-    {'name': 'cloud',        'upstream': 'http://192.168.178.21:8080', 'auth': 'oidc'},
+    {'name': 'cloud',        'upstream': 'http://192.168.178.26:8080', 'auth': 'oidc'},
     {'name': 'pve01',        'upstream': 'https://192.168.178.11:8006', 'auth': 'forward', 'tls_insecure': True},
     {'name': 'pve02',        'upstream': 'https://192.168.178.12:8006', 'auth': 'forward', 'tls_insecure': True},
     {'name': 'pve03',        'upstream': 'https://192.168.178.13:8006', 'auth': 'forward', 'tls_insecure': True},
@@ -75,7 +75,7 @@
     {'name': 'auth',         'upstream': 'http://authentik-server:9000', 'auth': 'none', 'local': True},
 ] %}
 {%- if features.paperless %}
-{%-   do routes.append({'name': 'docs', 'upstream': 'http://192.168.178.21:8000', 'auth': 'oidc'}) %}
+{%-   do routes.append({'name': 'docs', 'upstream': 'http://192.168.178.26:8000', 'auth': 'oidc'}) %}
 {%- endif %}
 {%- if features.wazuh %}
 {%-   do routes.append({'name': 'wazuh', 'upstream': 'https://192.168.178.27', 'auth': 'forward', 'tls_insecure': True}) %}

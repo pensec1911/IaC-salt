@@ -35,7 +35,7 @@ paperless:
     http_port: 8000
     uid: 979
     gid: 979
-    allowed_hosts: [localhost, 192.168.178.21]
+    allowed_hosts: [localhost, 192.168.178.26]
     timezone: Europe/Berlin
     ocr_language: deu+eng          # bundled in the image: eng deu fra ita spa
     nfs_mount: paperless           # nfs_mounts name -> require mount + create as uid

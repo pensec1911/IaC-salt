@@ -3,7 +3,7 @@
 Runs [Nextcloud](https://nextcloud.com) (files, calendar, contacts, notes) as three Podman
 containers on a private network: `nextcloud` (official image, apache variant), `nextcloud-postgres`
 and `nextcloud-valkey` (file locking, cache, sessions), plus a host timer for background jobs.
-Depends on `podman` and — when the files live on the NAS — `nfs-mount`. Runs on `docs` (.21),
+Depends on `podman` and — when the files live on the NAS — `nfs-mount`. Runs on `docs` (.26),
 reached as `https://cloud.home.<domain>` through edge.
 
 ## What it manages
@@ -43,7 +43,7 @@ See `pillar.example.sls`. Real values: `pillar/nextcloud.sls`.
 ## NAS (manual, once — before the first apply)
 
 TrueNAS: child dataset `pool01/documents/nextcloud`, ACL type POSIX, owner `33:33`, mode **751**;
-NFS share on exactly that path, host `192.168.178.21` only, maproot/mapall empty. Then
+NFS share on exactly that path, host `192.168.178.26` only, maproot/mapall empty. Then
 `nfs-mount` mounts it at `/mnt/nextcloud` and Salt creates `data/` (0770) as 33. Same lessons as
 paperless (its README "NAS"): own share for the child dataset, 751 not 770 (Podman `statfs`es
 bind sources as squashed root).
@@ -71,7 +71,7 @@ The first apply installs Nextcloud (a minute or two; `journalctl -u nextcloud -f
 `admin` (password from OpenBao `nextcloud/app`). `occ` from a real terminal:
 
 ```sh
-ssh -t -i ~/.ssh/homelab debian@192.168.178.21 sudo podman exec -it --user 33 nextcloud php occ <cmd>
+ssh -t -i ~/.ssh/homelab debian@192.168.178.26 sudo podman exec -it --user 33 nextcloud php occ <cmd>
 ```
 
 1. **SSO** (Authentik provider `nextcloud`, callback `/apps/user_oidc/code`):

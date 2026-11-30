@@ -1,7 +1,7 @@
-{#- formulas/paperless on docs (.21). Secrets in OpenBao paperless/app and
+{#- formulas/paperless on docs (.26). Secrets in OpenBao paperless/app and
    authentik/oidc-paperless (formulas/paperless README "OpenBao").
    Documents (originals, archive, inbox) on the NAS: child dataset
-   documents/paperless with its own NFS export, only for .21, owned by
+   documents/paperless with its own NFS export, only for .26, owned by
    979:979 (roadmap "Paperless-ngx"). Postgres, search index and valkey
    stay on the local disk. #}
 {%- from 'edge-routes.jinja' import urls %}
@@ -35,7 +35,7 @@ paperless:
     db_password: {{ salt['sdb.get']('sdb://osvault/homelab/data/paperless/app?db_password') | yaml_encode }}
     url: {{ urls['docs'] }}
     # The blackbox upstream probe asks for the IP (pillar/prometheus.sls).
-    allowed_hosts: [localhost, 192.168.178.21]
+    allowed_hosts: [localhost, 192.168.178.26]
     timezone: Europe/Berlin
     ocr_language: deu+eng
     nfs_mount: paperless

@@ -4,7 +4,7 @@ Runs [Paperless-ngx](https://docs.paperless-ngx.com) (document management: OCR, 
 full-text search) as three Podman containers on a private network: `paperless` (web UI,
 consumer, OCR and task worker in one image), `paperless-postgres` and `paperless-valkey`
 (Celery broker). Depends on `podman`, `users` and — when the documents live on the NAS —
-`nfs-mount`. Runs on `docs` (.21), reached as `https://docs.home.<domain>` through edge.
+`nfs-mount`. Runs on `docs` (.26), reached as `https://docs.home.<domain>` through edge.
 
 > **Disabled since 2026-11-30** (Nextcloud first). See "Disabled" below.
 
@@ -37,7 +37,7 @@ See `pillar.example.sls`. Real values: `pillar/paperless.sls`.
 ## NAS (manual, once — before the first apply)
 
 TrueNAS: child dataset `pool01/documents/paperless`, ACL type POSIX, owner `979:979`, mode
-**751**; NFS share on exactly that path, host `192.168.178.21` only, maproot/mapall empty. Then
+**751**; NFS share on exactly that path, host `192.168.178.26` only, maproot/mapall empty. Then
 `nfs-mount` mounts it at `/mnt/paperless`.
 
 - **Own share for the child dataset**, not one on `documents`: a child dataset is its own
@@ -77,7 +77,7 @@ After the first apply, once `https://docs.home.<domain>` shows the login page (f
 migrates the DB, a few minutes):
 
 ```sh
-ssh -i ~/.ssh/homelab debian@192.168.178.21 \
+ssh -i ~/.ssh/homelab debian@192.168.178.26 \
   sudo podman exec -it paperless /command/with-contenv python3 manage.py createsuperuser
 ```
 

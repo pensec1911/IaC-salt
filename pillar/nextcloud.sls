@@ -1,6 +1,6 @@
-{#- formulas/nextcloud on docs (.21). Secrets in OpenBao nextcloud/app
+{#- formulas/nextcloud on docs (.26). Secrets in OpenBao nextcloud/app
    (formulas/nextcloud README "OpenBao"). User files on the NAS: child
-   dataset documents/nextcloud with its own NFS export, only for .21, owned
+   dataset documents/nextcloud with its own NFS export, only for .26, owned
    by 33:33 (www-data), mode 751. DB, config, apps, valkey local. #}
 {%- from 'edge-routes.jinja' import edge, urls %}
 
@@ -21,7 +21,7 @@ nextcloud:
     db_password: {{ salt['sdb.get']('sdb://osvault/homelab/data/nextcloud/app?db_password') | yaml_encode }}
     url: {{ urls['cloud'] }}
     # The blackbox upstream probe asks for the IP (pillar/prometheus.sls).
-    trusted_domains: [localhost, 192.168.178.21]
+    trusted_domains: [localhost, 192.168.178.26]
     trusted_proxies: ['{{ edge.ip }}']
     timezone: Europe/Berlin
     default_phone_region: DE

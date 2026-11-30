@@ -23,7 +23,7 @@ nextcloud:
     valkey_tag: 9.2.1-alpine
     http_port: 8080
     admin_user: admin
-    trusted_domains: [localhost, 192.168.178.21]   # install time only
+    trusted_domains: [localhost, 192.168.178.26]   # install time only
     trusted_proxies: [192.168.178.30]
     timezone: Europe/Berlin
     default_phone_region: DE

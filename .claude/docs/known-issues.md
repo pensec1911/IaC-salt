@@ -2,6 +2,15 @@
 
 Remove an entry once fixed (the fix lives in git history).
 
+## Network
+
+- **FRITZ!Box DHCP hands out addresses in the static VM range .20–.31.** An Arcadyan device
+  (MAC `6C:15:DB:16:0A:B2`) took .21 twice (2026-11-27, 2026-11-30): ARP on the LAN pointed .21
+  at it, so SSH to docs timed out, the Salt publish channel dropped ("Not connected") and edge
+  hit the wrong host — while everything docs sends out kept working. docs moved to .26
+  (2026-11-30). Fix for good: DHCP range in the FRITZ!Box outside .20–.31 (e.g. .100–.200).
+  Check: `ip neigh show 192.168.178.<n>` on pve01 must show the VM's MAC (`qm config <id>`).
+
 ## Backup gaps
 
 - **OpenBao's unseal key sits on its own host** (auto-unseal drop-in
