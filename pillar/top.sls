@@ -79,4 +79,7 @@ base:
     - authentik
 
   'docs':
+{%- if features.paperless %}
     - paperless
+{%- endif %}
+    - nextcloud

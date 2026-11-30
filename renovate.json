@@ -43,10 +43,16 @@
       "allowedVersions": "<18.0.0"
     },
     {
-      "description": "Postgres stays on 18 (authentik, netbox, paperless, tofu-state): a major needs a dump/restore per service (known-issues), and the apps don't test 19 yet",
+      "description": "Postgres stays on 18 (authentik, netbox, nextcloud, paperless, tofu-state): a major needs a dump/restore per service (known-issues), and the apps don't test 19 yet",
       "matchDepNames": ["docker.io/library/postgres"],
-      "matchFileNames": ["formulas/authentik/map.jinja", "formulas/netbox/map.jinja", "formulas/paperless/map.jinja", "formulas/tofu-state/map.jinja"],
+      "matchFileNames": ["formulas/authentik/map.jinja", "formulas/netbox/map.jinja", "formulas/nextcloud/map.jinja", "formulas/paperless/map.jinja", "formulas/tofu-state/map.jinja"],
       "allowedVersions": "<19.0.0"
+    },
+    {
+      "description": "Nextcloud majors only on request from the Dependency Dashboard: one major at a time (the entrypoint refuses skips), and the apps (user_oidc, calendar, contacts, notes) must support it first — formulas/nextcloud README \"Upgrades\"",
+      "matchDepNames": ["docker.io/library/nextcloud"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
     },
     {
       "description": "Salt: stay on the 3008 LTS line (Tofu's bootstrap pin is 3008.*); a new major is a manual decision",

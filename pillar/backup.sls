@@ -16,6 +16,14 @@
    cache). The dumped container keeps running. #}
 {#- salt-master: /var/backups/openbao is OpenBao's Raft snapshot
    (formulas/openbao-snapshot, 01:30, before this run). #}
+{#- docs: Nextcloud's html/config (config.php: instanceid, secret,
+   passwordsalt — needed to read the DB and encrypted app data), app-store
+   apps and themes; the core in html/ is re-copied from the image. User
+   files are on the NAS (documents/nextcloud, TrueNAS snapshots).
+   Paperless: its dump only while features.paperless is on (appended
+   below); off, the last dump in /opt/paperless/dump stays in every
+   snapshot. #}
+{%- from 'features.jinja' import features %}
 {%- set per_minion = {
     'arrstack': {
         'paths': ['/opt/arrstack', '/opt/seerr'],
@@ -95,7 +103,13 @@
         ],
     },
     'docs': {
-        'paths': ['/opt/paperless'],
+        'paths': [
+            '/opt/nextcloud/html/config',
+            '/opt/nextcloud/html/custom_apps',
+            '/opt/nextcloud/html/themes',
+            '/opt/nextcloud/dump',
+            '/opt/paperless',
+        ],
         'excludes': [
             '/opt/paperless/postgres',
             '/opt/paperless/valkey',
@@ -105,9 +119,9 @@
         ],
         'stop_containers': [],
         'dumps': [
-            {'container': 'paperless-postgres',
-             'command': ['pg_dump', '-U', 'paperless', '-Fc', 'paperless'],
-             'file': '/opt/paperless/dump/paperless.pgdump',
+            {'container': 'nextcloud-postgres',
+             'command': ['pg_dump', '-U', 'nextcloud', '-Fc', 'nextcloud'],
+             'file': '/opt/nextcloud/dump/nextcloud.pgdump',
              'format': 'pg_custom'},
         ],
     },
@@ -146,6 +160,13 @@
     'cloud-edge': 'restic/cloud-edge',
     'salt-master': 'restic/salt-master',
 }.get(grains['id'], 'restic/repo') %}
+{%- if features.paperless %}
+{%-   do per_minion['docs']['dumps'].append(
+        {'container': 'paperless-postgres',
+         'command': ['pg_dump', '-U', 'paperless', '-Fc', 'paperless'],
+         'file': '/opt/paperless/dump/paperless.pgdump',
+         'format': 'pg_custom'}) %}
+{%- endif %}
 {%- set this = per_minion.get(grains['id'], {'paths': [], 'excludes': [], 'stop_containers': [], 'dumps': []}) %}
 
 backup:

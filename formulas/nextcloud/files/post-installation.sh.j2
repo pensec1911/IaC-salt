@@ -1,0 +1,17 @@
+{%- from "nextcloud/map.jinja" import nextcloud with context -%}
+#!/bin/sh
+# Managed by Salt (formulas/nextcloud) — runs once, after the first start
+# installed Nextcloud. Later changes: occ by hand (README "Day to day").
+set -eu
+occ() { php /var/www/html/occ "$@"; }
+
+# Background jobs from the host's nextcloud-cron.timer.
+occ background:cron
+# Expensive jobs (cleanup, previews) at night: 01:00–05:00 UTC.
+occ config:system:set maintenance_window_start --type=integer --value=1
+{%- if nextcloud.default_phone_region %}
+occ config:system:set default_phone_region --value={{ nextcloud.default_phone_region }}
+{%- endif %}
+{%- for app in nextcloud.apps %}
+occ app:install {{ app }} || occ app:enable {{ app }} || echo "app {{ app }} not installed" >&2
+{%- endfor %}

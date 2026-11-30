@@ -106,13 +106,19 @@ homepage:
           icon: it-tools.png
           description: JWT, certs, hashes, regex, cron, subnets
 
-    # Documents (docs VM): Paperless now, Nextcloud later (roadmap).
+    # Documents (docs VM): Nextcloud; Paperless while features.paperless.
     - name: Documents
       items:
+        - name: Nextcloud
+          href: {{ urls['cloud'] }}
+          icon: nextcloud.png
+          description: Files, calendar, contacts, notes
+{%- if features.paperless %}
         - name: Paperless
           href: {{ urls['docs'] }}
           icon: paperless-ngx.png
           description: Scanned letters, bills, contracts (OCR)
+{%- endif %}
 
     # Proxmox cluster nodes (managed by IaC-opentofu, not Salt).
     - name: Proxmox

@@ -1,0 +1,10 @@
+{%- from "nextcloud/map.jinja" import nextcloud with context -%}
+# Managed by Salt (formulas/nextcloud) — do not edit.
+[Unit]
+Description=Nextcloud background jobs (cron.php)
+Requires={{ nextcloud.container_name }}.service
+After={{ nextcloud.container_name }}.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/podman exec --user {{ nextcloud.uid }} {{ nextcloud.container_name }} php -f /var/www/html/cron.php

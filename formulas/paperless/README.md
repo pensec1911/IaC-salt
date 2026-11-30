@@ -6,6 +6,8 @@ consumer, OCR and task worker in one image), `paperless-postgres` and `paperless
 (Celery broker). Depends on `podman`, `users` and — when the documents live on the NAS —
 `nfs-mount`. Runs on `docs` (.21), reached as `https://docs.home.<domain>` through edge.
 
+> **Disabled since 2026-11-30** (Nextcloud first). See "Disabled" below.
+
 ## What it manages
 
 - `paperless.config`
@@ -136,3 +138,20 @@ into a fresh `postgres_dir`, by hand.
 - Superuser, tags, rules, storage paths — UI, in the DB.
 - Extra OCR languages beyond the bundled `eng deu fra ita spa`: `PAPERLESS_OCR_LANGUAGES` would
   apt-install at start, which fails as non-root.
+
+## Disabled
+
+Off since 2026-11-30 (`features.paperless: False`, `pillar/features.jinja`): `salt/top.sls`
+applies `paperless.disabled` instead of `paperless`, `pillar/top.sls` stops serving
+`pillar/paperless.sls`, and the edge route `docs`, the homepage tile, the Authentik provider
+entry and the nightly `pg_dump` go away.
+
+`paperless.disabled` stops `paperless`, `paperless-valkey` and `paperless-postgres` and removes
+their Quadlet files (and the network's), so they stay down after a reboot. **Kept**: all data
+(`/opt/paperless` incl. the last dump, still in the nightly backup; the NAS dataset), the
+`paperless` account (979), the `/mnt/paperless` mount and fstab line, the provider in Authentik
+(no longer managed), the OpenBao secrets, the firewall port in IaC-opentofu.
+
+Back on: `'paperless': True` → the normal states recreate the units and start them on the
+existing data; postgres resumes on its data dir. Add the `docs` port back to `firewall.tf` if it
+was removed.
