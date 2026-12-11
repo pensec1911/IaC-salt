@@ -8,9 +8,15 @@ OIDC back-channel calls from step 6 of the zero-trust plan). Podman containers i
 
 ## What it manages
 
-One `host.present` per `hosts:lookup:entries` item (state ID `hosts-<ip>`). Adds missing names
-and moves a name to the configured IP; other lines are left alone. A name removed from pillar
-stays in the file until removed by hand.
+A `file.blockreplace` block in `/etc/hosts` (state `hosts-entries`) with **one line per name**
+(`<ip> <name>`) for every `hosts:lookup:entries` item; other lines are left alone. A name removed
+from pillar disappears with the next apply. `hosts-<ip>-multi-name-lines` deletes any line outside
+that form for a managed IP — a line with several names, e.g. the former `host.present` lines.
+
+Why not `host.present`: it puts every name of an IP on one line, and **musl** (Alpine images such
+as homepage) reads only the first 512 bytes of a `/etc/hosts` line. With ~30 routes the names past
+that fell through to DNS — the `*.ilpaa.xyz` wildcard at Porkbun — and broke TLS for them (and for
+every `auth: forward` route, which redirects to `auth.home…`).
 
 **Containers copy `/etc/hosts` when they start**: a running container doesn't see a new name
 until it restarts. The formula restarts only the units in `restart_units` when an entry changes
