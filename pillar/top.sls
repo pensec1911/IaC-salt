@@ -83,3 +83,4 @@ base:
     - paperless
 {%- endif %}
     - nextcloud
+    - backrest

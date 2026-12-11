@@ -159,6 +159,10 @@ homepage:
           href: {{ urls['auth'] }}
           icon: authentik.png
           description: Login (passkey) + forward auth for the apps
+        - name: Backrest
+          href: {{ urls['backrest'] }}
+          icon: backrest.png
+          description: Restic backups — browse + restore
         - name: OpenBao
           href: {{ urls['openbao'] }}/ui/
           icon: openbao.png

@@ -67,7 +67,8 @@ The `/salt-secrets` skill enforces this when editing pillar.
 | `healthchecks/app` | `secret_key` | `pillar/healthchecks.sls` — Django `SECRET_KEY` |
 | `healthchecks/project` | `ping_key`, `api_key` | Both created in the Healthchecks UI, both optional. `ping_key`: `pillar/healthchecks-ping.sls` (every minion), `pillar/alertmanager.sls` + `pillar/prometheus.sls` (Watchdog only while it resolves). `api_key` (read-write): `pillar/healthchecks.sls`, check provisioning |
 | `ntfy/alertmanager` | `password_hash` (bcrypt), `token` (`tk_…`) | `pillar/ntfy.sls` (both) + `pillar/alertmanager.sls` (`token`, ntfy receivers only added while it resolves) — must be the same on both sides |
-| `restic/repo` | `password` | `pillar/backup.sls` — restic repo password, shared by all minion repos. Changing it needs `restic key add` first (formulas/backup README); keep a copy outside the homelab. |
+| `restic/repo` | `password` | `pillar/backup.sls` + `pillar/backrest.sls` (Backrest opens the shared-password repos) — restic repo password, shared by all minion repos. Changing it needs `restic key add` first (formulas/backup README); keep a copy outside the homelab. |
+| `backrest/admin` | `password`, `password_hash` (bcrypt) | `pillar/backrest.sls` reads only `password_hash` — Backrest's own login `admin` behind forward auth (formulas/backrest README "OpenBao"); `password` is the login, copy in the password manager. |
 
 Check `grep -rn "sdb://" pillar/` for the authoritative list.
 

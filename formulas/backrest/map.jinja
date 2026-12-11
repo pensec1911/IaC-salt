@@ -1,0 +1,58 @@
+{#- Backrest (restic web UI): browse and restore the nightly restic repos of
+   formulas/backup. It never backs up, prunes or checks — plans stay empty
+   and every repo's prune/check schedule is disabled; formulas/backup stays
+   the only writer.
+
+   uid/gid: the NAS owner of the backups dataset (`restic` 3000:3000, mode
+   0700, Maproot target — formulas/backup README "NAS side"). The container
+   runs as it, mapped 1:1, so NFS sees the repo owner and lock files keep
+   the same owner as the nightly run's files. No host account: nothing on
+   the host acts as it, and the number is fixed by the NAS, not by us.
+
+   mount_name / repo_mount: the share formulas/backup mounts (pillar
+   nfs_mounts `backups`), bound whole at repo_path; each entry in repos is
+   a directory there (= minion id) -> a Backrest repo of that id.
+
+   repos / repo_password: only repos that share one password (OpenBao  -- secret-scan: allow (prose)
+   restic/repo). Repos with their own password (cloud-edge, salt-master)
+   stay out on purpose. Empty password = config.sls fails.  -- secret-scan: allow (prose)
+
+   external_config: Backrest's declarative config (--external-config,
+   v1.15+), rendered by Salt, read-only in the container — the UI can't
+   change repos or auth. Secrets are not in it: `${file:…}` references to
+   files in secrets_dir, bound one by one under /run/secrets.
+   config_dir keeps Backrest's own mutable config.json (repo GUIDs,
+   modno), data_dir the oplog (SQLite) and jwt-secret, cache_dir restic's
+   cache, restore_dir the target for restores from the UI.
+
+   admin_user / admin_password_hash: Backrest's own login behind
+   Authentik's forward auth; a raw bcrypt hash (`$2y$…`) from OpenBao.
+
+   podman: spec overrides for the container (keys: formulas/podman README). #}
+{%- set defaults = {
+    'image': 'ghcr.io/garethgeorge/backrest',
+    'tag': 'v1.15.1',
+    'container_name': 'backrest',
+    'uid': 3000,
+    'gid': 3000,
+    'http_port': 9898,
+    'container_port': 9898,
+    'mount_name': 'backups',
+    'repo_mount': '/mnt/backups',
+    'repo_path': '/repos',
+    'base_dir': '/opt/backrest',
+    'data_dir': '/opt/backrest/data',
+    'config_dir': '/opt/backrest/config',
+    'cache_dir': '/opt/backrest/cache',
+    'restore_dir': '/opt/backrest/restore',
+    'etc_dir': '/etc/backrest',
+    'secrets_dir': '/etc/backrest/secrets',
+    'instance': 'homelab',
+    'timezone': 'Etc/UTC',
+    'admin_user': 'admin',
+    'admin_password_hash': '',
+    'repo_password': '',
+    'repos': [],
+    'podman': {},
+} %}
+{%- set backrest = salt['pillar.get']('backrest:lookup', default=defaults, merge=True) %}

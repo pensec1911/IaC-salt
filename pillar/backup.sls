@@ -22,7 +22,9 @@
    files are on the NAS (documents/nextcloud, TrueNAS snapshots).
    Paperless: its dump only while features.paperless is on (appended
    below); off, the last dump in /opt/paperless/dump stays in every
-   snapshot. #}
+   snapshot.
+   Backrest: its oplog (SQLite, hence stopped) and mutable config.json;
+   cache and restore dirs stay out, its declarative config is Salt's. #}
 {%- from 'features.jinja' import features %}
 {%- set per_minion = {
     'arrstack': {
@@ -109,6 +111,8 @@
             '/opt/nextcloud/html/themes',
             '/opt/nextcloud/dump',
             '/opt/paperless',
+            '/opt/backrest/data',
+            '/opt/backrest/config',
         ],
         'excludes': [
             '/opt/paperless/postgres',
@@ -117,7 +121,7 @@
             '/opt/paperless/data/log',
             '/opt/paperless/data/celerybeat-schedule*',
         ],
-        'stop_containers': [],
+        'stop_containers': ['backrest'],
         'dumps': [
             {'container': 'nextcloud-postgres',
              'command': ['pg_dump', '-U', 'nextcloud', '-Fc', 'nextcloud'],
