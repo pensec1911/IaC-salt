@@ -63,6 +63,7 @@ arrstack:
       log_level: info
 
     slskd:
+      enabled: true   # false: container stopped + unit removed, config kept
       tag: 0.26.1
       webui_port: 5030
       # All four required in practice — no sane defaults. sdb references,

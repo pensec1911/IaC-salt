@@ -32,7 +32,7 @@ The `/salt-secrets` skill enforces this when editing pillar.
 | `users/shared` | `password` (sha512-crypt hash, not plaintext) | `pillar/GLOBAL.sls` — every minion's self-named login. Shared on purpose; switch to per-minion by changing the path to `users/{{ grains['id'] }}`. |
 | `gluetun/proton` | `private_key` | `pillar/arrstack.sls` (active VPN) |
 | `gluetun/mullvad` | `private_key` | unused, kept as fallback |
-| `slskd/credentials` | `soulseek_username`, `soulseek_password`, `web_username`, `web_password` | `pillar/arrstack.sls` |
+| `slskd/credentials` | `soulseek_username`, `soulseek_password`, `web_username`, `web_password` | `pillar/arrstack.sls` (only read while `features.slskd`) |
 | `grafana/admin` | `password` | `pillar/grafana.sls` |
 | `wazuh/indexer-admin` | `password` | `pillar/wazuh.sls` — indexer `admin` (Filebeat, manager, dashboard login) |
 | `wazuh/api` | `wui_password` | `pillar/wazuh.sls` — server API user `wazuh-wui` (dashboard → API) |

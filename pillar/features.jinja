@@ -19,9 +19,16 @@
    toolbox: CyberChef + IT-Tools on monitoring (formulas/toolbox), their edge
    routes and the homepage group Tools. Off 2026-12-11 (not used). Off
    applies toolbox.disabled instead: containers stopped, units removed —
-   stateless, nothing to keep (formulas/toolbox/README.md "Disabled"). #}
+   stateless, nothing to keep (formulas/toolbox/README.md "Disabled").
+
+   slskd: Soulseek client in formulas/arrstack (arrstack:lookup:slskd:enabled
+   via pillar/arrstack.sls), its gluetun port, edge route, homepage tile and
+   backup stop. Off 2026-12-11 (not used). Off: container stopped, unit
+   removed, /opt/arrstack/slskd kept (formulas/arrstack/README.md "slskd
+   disabled"). #}
 {%- set features = {
     'wazuh': True,
     'paperless': False,
     'toolbox': False,
+    'slskd': False,
 } %}

@@ -53,10 +53,12 @@ homepage:
           href: {{ urls['qbittorrent'] }}
           icon: qbittorrent.png
           description: Torrents (via Proton VPN)
+{%- if features.slskd %}
         - name: slskd
           href: {{ urls['slskd'] }}
           icon: slskd.png
           description: Soulseek (via Proton VPN)
+{%- endif %}
 
     - name: Monitoring
       items:

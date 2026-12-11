@@ -114,6 +114,21 @@ Sonarr/Radarr still pick the releases — Recyclarr only maintains their setting
   the new profile (Sonarr/Radarr mass editor), and Seerr's default profile for Sonarr/Radarr
   (Settings → Services) set to it — Seerr requests otherwise keep using "Any".
 
+## slskd disabled
+
+> **Off since 2026-12-11** (not used).
+
+`arrstack:lookup:slskd:enabled` (default `True`) switches slskd alone; this repo feeds it from
+`features.slskd` (`pillar/features.jinja` → `pillar/arrstack.sls`). Off: `arrstack.slskd` stops
+`slskd`, removes its Quadlet `.container`/`.env` and reloads systemd; gluetun no longer opens
+5030 (`FIREWALL_INPUT_PORTS` changes, so gluetun and everything attached restarts once); the edge
+route, homepage tile and backup `stop_containers` entry go away; the credentials aren't fetched.
+**Kept**: `/opt/arrstack/slskd` (still backed up with `/opt/arrstack`), the OpenBao secret
+`slskd/credentials`, port 5030 in IaC-opentofu `firewall.tf`. The image goes with the next
+`podman-prune.timer` run.
+
+Back on: `'slskd': True` → the normal state recreates the unit with the old config.
+
 ## Dedicated user
 
 Unlike grafana/prometheus (which skip a host account because their images bake in a fixed uid),
@@ -145,7 +160,7 @@ permission errors.
 See `pillar.example.sls` for the full schema. Real values live in `pillar/arrstack.sls`
 (referenced from `pillar/top.sls`); the NFS mount itself is `pillar/nfs-mount.sls`.
 
-`gluetun:wireguard_private_key` and all four `slskd:*` credentials are required in practice (no
+`gluetun:wireguard_private_key` and (while slskd is enabled) all four `slskd:*` credentials are required in practice (no
 sane default — see `map.jinja`) and must be `sdb://` references, never literal values (.claude/docs/secrets.md). `wireguard_addresses` comes from the same WireGuard config the
 private key does — not secret on its own, but account-specific, so it's still pillar data you have
 to fill in rather than a real default.

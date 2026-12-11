@@ -121,7 +121,7 @@ brings the UI (new formula, a container added to an existing one, a new Tofu VM 
 Removed when the UI goes away.
 
 - **Group**: the existing one that fits — `Media` (Jellyfin, Seerr), `Arr` (Sonarr, Radarr,
-  Prowlarr, Bazarr), `Downloads` (qBittorrent, slskd), `Monitoring` (Grafana, Prometheus,
+  Prowlarr, Bazarr), `Downloads` (qBittorrent, slskd while `features.slskd`), `Monitoring` (Grafana, Prometheus,
   Alertmanager, Wazuh), `Proxmox` (nodes), `Tools` (CyberChef, IT-Tools — browser toolboxes, while `features.toolbox`), `Infrastructure` (NAS, OpenBao, router, other
   appliances). A new group only if none fits.
 - **href**: the app's name, `{{ urls['<name>'] }}` from `pillar/edge-routes.jinja` — so add

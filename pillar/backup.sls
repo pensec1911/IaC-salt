@@ -35,7 +35,7 @@
             '/opt/arrstack/recyclarr/resources',
             '/opt/seerr/config/logs',
         ],
-        'stop_containers': ['sonarr', 'radarr', 'prowlarr', 'bazarr', 'qbittorrent', 'slskd', 'seerr'],
+        'stop_containers': ['sonarr', 'radarr', 'prowlarr', 'bazarr', 'qbittorrent', 'seerr'] + (['slskd'] if features.slskd else []),
     },
     'forgejo': {
         'paths': ['/opt/forgejo', '/opt/netbox', '/opt/patchmon', '/opt/tofu-state'],

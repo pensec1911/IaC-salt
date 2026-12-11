@@ -1,5 +1,8 @@
 {% from "arrstack/map.jinja" import arrstack with context %}
 {% from "podman/macros.jinja" import container with context %}
+{% from "podman/map.jinja" import podman with context %}
+
+{%- if arrstack.slskd.enabled %}
 
 include:
   - arrstack.gluetun
@@ -42,3 +45,28 @@ include:
 {{ container('slskd-container', spec,
              require=[{'user': 'user-media'}, {'file': 'arrstack-slskd-config-dir'},
                       {'cmd': 'arrstack-incomplete-dir'}, {'mount': 'nfs-mount-media'}]) }}
+{%- else %}
+
+{#- slskd:enabled False (features.slskd): stop the container and remove its
+   Quadlet units so it doesn't come back with gluetun or at boot. Config
+   dir /opt/arrstack/slskd stays (config.sls) — turning it back on
+   recreates the units (README "slskd disabled"). #}
+arrstack-slskd-disabled-stopped:
+  service.dead:
+    - name: {{ arrstack.slskd.container_name }}
+
+{%-   for ext in ['container', 'env'] %}
+
+arrstack-slskd-disabled-{{ ext }}:
+  file.absent:
+    - name: {{ podman.quadlet_dir }}/{{ arrstack.slskd.container_name }}.{{ ext }}
+    - require:
+      - service: arrstack-slskd-disabled-stopped
+{%-   endfor %}
+
+arrstack-slskd-disabled-daemon-reload:
+  cmd.run:
+    - name: systemctl daemon-reload
+    - onchanges:
+      - file: arrstack-slskd-disabled-container
+{%- endif %}

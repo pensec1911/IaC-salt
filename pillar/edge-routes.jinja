@@ -39,7 +39,7 @@
    verifying. Their APIs (Tofu, bao CLI) keep using the IP, which the
    Headscale policy allows for those ports.
 
-   wazuh, cyberchef/it-tools (toolbox): only while the feature is on
+   wazuh, slskd, cyberchef/it-tools (toolbox): only while the feature is on
    (pillar/features.jinja).
 
    Not here: FRITZ!Box (DNS-rebind protection rejects foreign Host names) —
@@ -55,7 +55,6 @@
     {'name': 'prowlarr',     'upstream': 'http://192.168.178.22:9696', 'auth': 'forward'},
     {'name': 'bazarr',       'upstream': 'http://192.168.178.22:6767', 'auth': 'forward'},
     {'name': 'qbittorrent',  'upstream': 'http://192.168.178.22:8080', 'auth': 'forward'},
-    {'name': 'slskd',        'upstream': 'http://192.168.178.22:5030', 'auth': 'forward'},
     {'name': 'grafana',      'upstream': 'http://192.168.178.25:3000', 'auth': 'oidc'},
     {'name': 'prometheus',   'upstream': 'http://192.168.178.25:9090', 'auth': 'forward'},
     {'name': 'alertmanager', 'upstream': 'http://192.168.178.25:9093', 'auth': 'forward'},
@@ -75,6 +74,9 @@
 ] %}
 {%- if features.paperless %}
 {%-   do routes.append({'name': 'docs', 'upstream': 'http://192.168.178.26:8000', 'auth': 'oidc'}) %}
+{%- endif %}
+{%- if features.slskd %}
+{%-   do routes.append({'name': 'slskd', 'upstream': 'http://192.168.178.22:5030', 'auth': 'forward'}) %}
 {%- endif %}
 {%- if features.toolbox %}
 {%-   do routes.append({'name': 'cyberchef', 'upstream': 'http://192.168.178.25:8081', 'auth': 'forward'}) %}
