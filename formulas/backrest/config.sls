@@ -106,7 +106,8 @@ backrest-secret-{{ name }}:
 backrest-external-config:
   file.managed:
     - name: {{ backrest.etc_dir }}/external.json
-    - contents: {{ external | json | yaml_encode }}
+    - contents: |
+        {{ external | json }}
     - user: root
     - group: root
     - mode: '0644'
