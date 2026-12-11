@@ -14,8 +14,14 @@
    Authentik provider and homepage tile. Off 2026-11-30 (Nextcloud first,
    fits Obsidian better). Off applies paperless.disabled instead: containers
    stopped, units removed, data kept — formulas/paperless/README.md
-   "Disabled". #}
+   "Disabled".
+
+   toolbox: CyberChef + IT-Tools on monitoring (formulas/toolbox), their edge
+   routes and the homepage group Tools. Off 2026-12-11 (not used). Off
+   applies toolbox.disabled instead: containers stopped, units removed —
+   stateless, nothing to keep (formulas/toolbox/README.md "Disabled"). #}
 {%- set features = {
     'wazuh': True,
     'paperless': False,
+    'toolbox': False,
 } %}

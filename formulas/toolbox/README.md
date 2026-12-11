@@ -11,6 +11,8 @@ Both are static web apps served by nginx; everything runs in the browser, nothin
 to the server. Depends on the `podman` formula only. Runs on monitoring (light container host;
 homepage is full, see `.claude/docs/capacity.md`).
 
+> **Disabled since 2026-12-11** (not used). See "Disabled" below.
+
 ## What it manages
 
 - `toolbox.cyberchef` — `cyberchef`, as the image's uid 101 (nginx-unprivileged), read-only
@@ -38,6 +40,19 @@ None. After the apply: both homepage items (group `Tools`) show a green dot, and
   SSO once that exists.
 - IT-Tools upstream hasn't tagged a release since 2024-10; Renovate picks up a new
   `<date>-<commit>` tag if one appears (`renovate.json`).
+
+## Disabled
+
+Off since 2026-12-11 (`features.toolbox: False`, `pillar/features.jinja`): `salt/top.sls`
+applies `toolbox.disabled` instead of `toolbox`, and the edge routes `cyberchef`/`it-tools` and
+the homepage group `Tools` go away.
+
+`toolbox.disabled` stops `cyberchef` and `it-tools` and removes their Quadlet files, so they
+stay down after a reboot. The images go with the next `podman-prune.timer` run. Nothing else to
+keep — both are stateless. **Kept**: ports 8081/8082 in IaC-opentofu `firewall.tf` (remove there
+if wanted).
+
+Back on: `'toolbox': True` → the normal states recreate the units and start them.
 
 ## Usage
 

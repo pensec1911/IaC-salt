@@ -1,6 +1,7 @@
 {#- pillar/features.jinja switches, exported by pillar/GLOBAL.sls. #}
 {%- set wazuh = salt['pillar.get']('features:wazuh', False) %}
 {%- set paperless = salt['pillar.get']('features:paperless', False) %}
+{%- set toolbox = salt['pillar.get']('features:toolbox', False) %}
 base:
   'salt-master':
     - users
@@ -57,7 +58,11 @@ base:
     - grafana
     - prometheus
     - alertmanager
+{%- if toolbox %}
     - toolbox
+{%- else %}
+    - toolbox.disabled
+{%- endif %}
     - infra-exporters
     - nfs-mount
     - backup

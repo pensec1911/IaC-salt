@@ -94,6 +94,8 @@ homepage:
           description: SIEM / XDR
 {%- endif %}
 
+{%- if features.toolbox %}
+
     # Browser toolboxes (formulas/toolbox on monitoring) — client-side only.
     - name: Tools
       items:
@@ -105,6 +107,7 @@ homepage:
           href: {{ urls['it-tools'] }}
           icon: it-tools.png
           description: JWT, certs, hashes, regex, cron, subnets
+{%- endif %}
 
     # Documents (docs VM): Nextcloud; Paperless while features.paperless.
     - name: Documents
