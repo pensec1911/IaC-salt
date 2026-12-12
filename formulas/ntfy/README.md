@@ -57,19 +57,22 @@ between fail to deliver and are retried.
 
 ## Manual steps
 
-- Phone: install the ntfy app (Android: F-Droid or Play), add server
-  `http://192.168.178.24:8090`, log in as `admin`, subscribe to `alerts-critical` and
-  `alerts-warning`. Android: allow the app to ignore battery optimisation (instant delivery
-  keeps a connection open). LAN only — no notifications away from home Wi-Fi yet.
-- Test after the first apply (from the LAN, token from OpenBao):
+- Phone: install the ntfy app (Android: F-Droid or Play) and Tailscale (Headscale login) —
+  `*.home.ilpaa.xyz` resolves only via MagicDNS; without Tailscale the phone gets Porkbun's
+  parking page, also on home Wi-Fi. In the app, add server `https://push.home.ilpaa.xyz`
+  (the `push` edge route — not `ntfy.…`, which is behind Authentik forward auth the app can't
+  pass), log in as `admin`, subscribe to `alerts-critical` and `alerts-warning`. Android:
+  allow the app to ignore battery optimisation (instant delivery keeps a connection open).
+  The browser web app is `https://ntfy.home.ilpaa.xyz` (Authentik, then ntfy login).
+- Test after the first apply (from a minion, token from OpenBao):
   `curl -H "Authorization: Bearer <token>" -d test http://192.168.178.24:8090/alerts-warning`;
   an anonymous `curl -d test …/alerts-warning` must get 403.
 
 ## Open
 
-- Reach from outside the LAN: ntfy.sh as `upstream-base-url` (iOS needs it; only message IDs
-  go upstream) vs. the tailscale-router VM. Off for now.
-- Plain HTTP on the LAN (token and login in clear text) until the reverse proxy item lands.
+- iOS: instant delivery needs ntfy.sh as `upstream-base-url` (only message IDs go upstream).
+  Off for now — Android over Tailscale works without it.
+- Publishers (Alertmanager, Healthchecks) still use plain HTTP to the IP, minion to minion.
 - `IaC-opentofu`'s `.forgejo/workflows/drift.yml` could publish here too (today its only
   signal is the Forgejo issue) — needs its own publisher user/token.
 

@@ -11,7 +11,7 @@ ntfy:
     uid: 974
     gid: 974
     http_port: 8090
-    base_url: "http://192.168.178.24:8090"
+    base_url: "https://push.home.example"
     cache_duration: 12h
     default_access: deny-all
     admin_user: admin
