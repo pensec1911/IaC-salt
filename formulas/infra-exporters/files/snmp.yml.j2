@@ -1,0 +1,88 @@
+{#- snmp_exporter config for TrueNAS (formulas/infra-exporters truenas-snmp.sls).
+   OIDs from TRUENAS-MIB (enterprise 50536, truenas/middleware
+   src/freenas/usr/local/share/snmp/mibs/TRUENAS-MIB.txt, LAST-UPDATED
+   202610021800Z). Hand-written instead of generator output: three tables.
+   The ${...} placeholders are expanded by the exporter from its secret env
+   file (--config.expand-environment-variables), so no password lands here. -#}
+{%- from "infra-exporters/map.jinja" import infra_exporters with context %}
+{%- set c = infra_exporters.truenas_snmp %}
+# Managed by Salt (formulas/infra-exporters) — local edits are overwritten.
+auths:
+  truenas_v3:
+    version: 3
+    security_level: authPriv
+    username: {{ c.username }}
+    auth_protocol: {{ c.auth_protocol }}
+    password: ${SNMP_AUTH_PASSWORD}
+    priv_protocol: {{ c.priv_protocol }}
+    priv_password: ${SNMP_PRIV_PASSWORD}
+
+modules:
+  truenas:
+    walk:
+      - 1.3.6.1.4.1.50536.1.1.1    # zpoolTable
+      - 1.3.6.1.4.1.50536.1.6.1    # datasetTable
+      - 1.3.6.1.4.1.50536.3.1      # hddTempTable
+    metrics:
+      # String value -> series with the value as label, always 1:
+      # truenas_zpool_health{pool="pool01", truenas_zpool_health="ONLINE"} 1
+      - name: truenas_zpool_health
+        oid: 1.3.6.1.4.1.50536.1.1.1.1.3
+        type: DisplayString
+        help: Health of the zpool (ONLINE, DEGRADED, FAULTED, ...) - zpoolHealth
+        indexes:
+          - labelname: zpoolIndex
+            type: gauge
+        lookups:
+          - labels: [zpoolIndex]
+            labelname: pool
+            oid: 1.3.6.1.4.1.50536.1.1.1.1.2
+            type: DisplayString
+          # Empty oid drops the label: the index is only the walk position.
+          - labels: []
+            labelname: zpoolIndex
+      # Counter64 in the MIB, but a level, not a counter.
+      - name: truenas_dataset_used_bytes
+        oid: 1.3.6.1.4.1.50536.1.6.1.1.3
+        type: gauge
+        help: Bytes used by the dataset and its children - datasetUsedBytes
+        indexes:
+          - labelname: datasetIndex
+            type: gauge
+        lookups:
+          - labels: [datasetIndex]
+            labelname: dataset
+            oid: 1.3.6.1.4.1.50536.1.6.1.1.2
+            type: DisplayString
+          - labels: []
+            labelname: datasetIndex
+      - name: truenas_dataset_available_bytes
+        oid: 1.3.6.1.4.1.50536.1.6.1.1.4
+        type: gauge
+        help: Bytes available to the dataset - datasetAvailableBytes
+        indexes:
+          - labelname: datasetIndex
+            type: gauge
+        lookups:
+          - labels: [datasetIndex]
+            labelname: dataset
+            oid: 1.3.6.1.4.1.50536.1.6.1.1.2
+            type: DisplayString
+          - labels: []
+            labelname: datasetIndex
+      # The MIB gives millidegrees; scale to °C.
+      - name: truenas_disk_temperature_celsius
+        oid: 1.3.6.1.4.1.50536.3.1.1.3
+        type: gauge
+        help: Disk temperature in degrees Celsius - hddTempValue
+        scale: 0.001
+        indexes:
+          - labelname: hddTempIndex
+            type: gauge
+        lookups:
+          - labels: [hddTempIndex]
+            labelname: disk
+            oid: 1.3.6.1.4.1.50536.3.1.1.2
+            type: DisplayString
+          - labels: []
+            labelname: hddTempIndex

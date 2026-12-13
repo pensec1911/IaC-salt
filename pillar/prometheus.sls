@@ -9,13 +9,17 @@
    it would just sit firing in the UI. #}
 {%- set hc_ping_key = salt['sdb.get']('sdb://osvault/homelab/data/healthchecks/project?ping_key') or '' %}
 {%- set watchdog = hc_ping_key is string and hc_ping_key | length > 0 and not hc_ping_key.startswith('sdb://') %}
-{#- Proxmox / FRITZ!Box exporters (formulas/infra-exporters) only run once
+{#- Proxmox / FRITZ!Box / TrueNAS-SNMP exporters (formulas/infra-exporters) only run once
    their secret is in OpenBao — same checks as pillar/infra-exporters.sls;
    their jobs and rules follow, so nothing changes before that. #}
 {%- set pve_token = salt['sdb.get']('sdb://osvault/homelab/data/proxmox/exporter?token_value') or '' %}
 {%- set pve = pve_token is string and pve_token | length > 0 and not pve_token.startswith('sdb://') %}
 {%- set fritz_password = salt['sdb.get']('sdb://osvault/homelab/data/fritzbox/exporter?password') or '' %}
 {%- set fritzbox = fritz_password is string and fritz_password | length > 0 and not fritz_password.startswith('sdb://') %}
+{%- set snmp_auth = salt['sdb.get']('sdb://osvault/homelab/data/truenas/snmp?auth_password') or '' %}
+{%- set snmp_priv = salt['sdb.get']('sdb://osvault/homelab/data/truenas/snmp?priv_password') or '' %}
+{%- set truenas_snmp = snmp_auth is string and snmp_auth | length > 0 and not snmp_auth.startswith('sdb://')
+                   and snmp_priv is string and snmp_priv | length > 0 and not snmp_priv.startswith('sdb://') %}
 prometheus:
   scrape_configs:
     - job_name: prometheus
@@ -149,6 +153,26 @@ prometheus:
             - {{ monitoring_ip }}:9108
           labels:
             instance: truenas
+{%- if truenas_snmp %}
+    # snmp_exporter, multi-target like pve: the NAS goes in as ?target=,
+    # module + auth from the exporter's snmp.yml (formulas/infra-exporters).
+    - job_name: truenas-snmp
+      scrape_interval: 60s
+      scrape_timeout: 30s
+      metrics_path: /snmp
+      params:
+        module: [truenas]
+        auth: [truenas_v3]
+      static_configs:
+        - targets: [192.168.178.10]
+          labels:
+            instance: truenas
+      relabel_configs:
+        - source_labels: [__address__]
+          target_label: __param_target
+        - target_label: __address__
+          replacement: {{ monitoring_ip }}:9116
+{%- endif %}
 
   alerting:
     - {{ monitoring_ip }}:9093
@@ -486,6 +510,46 @@ prometheus:
           annotations:
             summary: {% raw %}"{{ $labels.friendly_name }}: line is up but the PPP session is not connected"{% endraw %}
 {%- endif %}
+{%- if truenas_snmp %}
+        {#- Pool health, space and disk temperatures from TrueNAS' own MIB
+           over SNMPv3 (job truenas-snmp, formulas/infra-exporters). The
+           health is a string: the series carries it as label
+           truenas_zpool_health, value always 1. Replaces the Graphite-based
+           rules below, which depend on Netdata's chart set. #}
+        - alert: TruenasPoolNotOnline
+          expr: truenas_zpool_health{job="truenas-snmp", truenas_zpool_health!="ONLINE"}
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: {% raw %}"TrueNAS pool {{ $labels.pool }} is {{ $labels.truenas_zpool_health }}"{% endraw %}
+        - alert: TruenasPoolStateMissing
+          expr: absent(truenas_zpool_health{job="truenas-snmp"})
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No ZFS pool state from TrueNAS over SNMP — SNMP service on, v3 user/passwords match OpenBao? (formulas/infra-exporters README)"
+        {#- Top-level dataset = the pool: used + available is its usable size. #}
+        - alert: TruenasPoolAlmostFull
+          expr: >-
+            truenas_dataset_used_bytes{job="truenas-snmp", dataset!~".*/.*"}
+            / (truenas_dataset_used_bytes{job="truenas-snmp", dataset!~".*/.*"}
+               + truenas_dataset_available_bytes{job="truenas-snmp", dataset!~".*/.*"})
+            > 0.85
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: {% raw %}"TrueNAS pool {{ $labels.dataset }} is {{ $value | humanizePercentage }} full"{% endraw %}
+        - alert: TruenasDiskHot
+          expr: truenas_disk_temperature_celsius{job="truenas-snmp"} > 55
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: {% raw %}"TrueNAS disk {{ $labels.disk }} at {{ $value }}°C"{% endraw %}
+{%- else %}
         {#- zfs_pool / disk_temperature: Netdata charts via TrueNAS' Graphite
            push and the Supporterino mapping (formulas/infra-exporters).
            zfs_pool is 1 for the pool's current state, 0 for the others.
@@ -512,3 +576,4 @@ prometheus:
             severity: warning
           annotations:
             summary: {% raw %}"TrueNAS disk {{ $labels.serial }} at {{ $value }}°C"{% endraw %}
+{%- endif %}

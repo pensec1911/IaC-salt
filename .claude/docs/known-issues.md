@@ -95,11 +95,11 @@ Remove an entry once fixed (the fix lives in git history).
   run), only noise. Fix: a tmpfs for that path in `formulas/healthchecks` (podman spec) or turn
   the control server off via gunicorn config/env — check which the v5 image supports.
 
-- **TrueNAS sends no ZFS pool / disk temperature data yet** (2026-11-15): the Graphite exporter is
-  set up and CPU/net/NFS/disk-I/O series arrive on monitoring :9108, but no `zfs_pool` /
-  `disk_temperature`, so `TruenasPoolStateMissing` fires. Step 2 in
-  `formulas/infra-exporters/README.md` (companion `netdata.conf` on TrueNAS) is still to do, and
-  must be redone after every TrueNAS update.
+- **TrueNAS sends no ZFS pool / disk temperature data yet** (2026-11-15): Graphite delivers
+  CPU/net/NFS/disk-I/O but no `zfs_pool` / `disk_temperature` (Netdata charts off in 25.04+), so
+  `TruenasPoolStateMissing` fires. Fix built 2026-12-13: SNMPv3 via `snmp-exporter`
+  (formulas/infra-exporters README "TrueNAS: SNMPv3 user") — waits for the SNMP service on
+  TrueNAS and `truenas/snmp` in OpenBao; the alerts switch to SNMP by themselves then.
 
 - **Onboard NIC hangs under load on every node** (Intel I219-LM, `e1000e`: `Detected Hardware
   Unit Hang`, the host keeps running but loses its network). pve03 4× on 2026-11-14 (~10k hang
