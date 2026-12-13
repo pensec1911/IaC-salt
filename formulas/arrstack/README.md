@@ -147,6 +147,23 @@ Whatever's exporting `pool01/media` needs to actually allow uid/gid 970 to write
 maproot/ACL config) — that's outside this repo's reach, check it if writes start failing with
 permission errors.
 
+## Login (behind Authentik)
+
+The WebUIs have no login of their own; Authentik's forward auth on edge (routes `auth: forward`)
+is the login, and the Proxmox firewall lets only edge + monitoring reach the ports. API keys
+(Seerr, Recyclarr, Prowlarr sync, gluetun hooks via localhost) are unaffected. Since 2026-12-13:
+
+- **Sonarr, Radarr, Prowlarr**: `<app>:auth_method: External` in pillar → env
+  `<APP>__AUTH__METHOD=External`, which overrides `config.xml`. Remove it = back to the app's
+  own login (break-glass, e.g. while a VM firewall is off).
+- **Bazarr** (manual, it owns `config.yaml`): Settings → General → Security → Authentication
+  **None**.
+- **qBittorrent** (manual, it owns its config): Tools → Options → WebUI → "Bypass
+  authentication for clients in whitelisted IP subnets" = edge only, `192.168.178.30/32`
+  (before: the whole `/24`). Localhost bypass stays (gluetun hooks). Monitoring's probe still
+  sees the login page — that's the check that the whitelist is narrow.
+- **slskd** (off): when turned back on, `SLSKD_NO_AUTH` would be the equivalent — not wired yet.
+
 ## Usage
 
 ```yaml

@@ -123,4 +123,9 @@ sudo podman exec -it netbox /opt/netbox/venv/bin/python /opt/netbox/netbox/manag
   -c "from users.models import User; u=User.objects.get(username='akadmin'); u.is_superuser=u.is_staff=True; u.save()"
 ```
 
-The local login form stays as the emergency path.
+Login form hidden since 2026-12-13 (`LOGIN_FORM_HIDDEN = True` in `extra_config`): only
+"Log in with Authentik". Local accounts should have no usable password (`set_unusable_password()`
+in the shell above); API tokens (Tofu) are separate and keep working.
+
+**Break-glass** (Authentik down): drop `LOGIN_FORM_HIDDEN` from `pillar/netbox.sls`, apply
+forgejo, and set a password for a superuser with `manage.py changepassword <user>`.

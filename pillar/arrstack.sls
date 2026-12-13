@@ -15,6 +15,18 @@ arrstack:
     puid: 970
     pgid: 970
 
+    # No own login in the WebUIs: Authentik's forward auth in front (edge
+    # route auth: forward) is the login, the Proxmox firewall lets only
+    # edge + monitoring reach the ports. API keys stay required. Decided
+    # 2026-12-13 (before: app login as a second layer). Bazarr and
+    # qBittorrent own their config files — manual steps, README "Login".
+    sonarr:
+      auth_method: External
+    radarr:
+      auth_method: External
+    prowlarr:
+      auth_method: External
+
     gluetun:
       vpn_service_provider: protonvpn
       wireguard_private_key: {{ salt['sdb.get']('sdb://osvault/homelab/data/gluetun/proton?private_key') | yaml_encode }}

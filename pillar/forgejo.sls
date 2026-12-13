@@ -39,10 +39,15 @@ forgejo:
       # Forgejo only delivers to private IPs that are listed.
       webhook:
         ALLOWED_HOST_LIST: 192.168.178.28
+      # SSO only in the browser: no password form (2026-12-13). Git over
+      # SSH, runner and Renovate use keys/tokens. Break-glass: README "Login".
+      service:
+        ENABLE_INTERNAL_SIGNIN: 'false'
     # Login via Authentik (OIDC provider "forgejo", formulas/authentik). An
     # existing local account is linked on the first OAuth login (sign in
-    # with its password once); members of Authentik's admin group are
-    # Forgejo admins. Registration stays off.
+    # with its password once — needs the password form, app_ini service);
+    # members of Authentik's admin group are Forgejo admins. Registration
+    # stays off.
     oauth_sources:
       authentik:
         key: forgejo

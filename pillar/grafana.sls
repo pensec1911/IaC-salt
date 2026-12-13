@@ -5,8 +5,9 @@ grafana:
     admin_password: {{ salt['sdb.get']('sdb://osvault/homelab/data/grafana/admin?password') | yaml_encode }}
     # Login via Authentik (OIDC provider "grafana", formulas/authentik). Only
     # Authentik's admin group may log in there, so every login is Grafana
-    # Admin. The local admin stays for emergencies:
-    # https://grafana.<domain>/login?disableAutoLogin=true (or the IP).
+    # Admin. No password login (form and basic auth off, 2026-12-13); the
+    # local admin only exists for break-glass: set the two GF_AUTH_* below
+    # back, apply monitoring, /login?disableAutoLogin=true (README "Login").
     env:
       GF_SERVER_ROOT_URL: "{{ urls['grafana'] }}/"
       GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
@@ -21,6 +22,8 @@ grafana:
       GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "'Admin'"
       GF_AUTH_SIGNOUT_REDIRECT_URL: "{{ oidc }}/grafana/end-session/"
       GF_AUTH_OAUTH_AUTO_LOGIN: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
     secret_env:
       GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: {{ salt['sdb.get']('sdb://osvault/homelab/data/authentik/oidc-grafana?client_secret') | yaml_encode }}
 

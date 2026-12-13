@@ -18,6 +18,9 @@ include:
         arrstack.media_mount ~ ':/media:rw',
     ],
 } %}
+{%- if arrstack.radarr.auth_method %}
+{%-   do spec.env.update({'RADARR__AUTH__METHOD': arrstack.radarr.auth_method}) %}
+{%- endif %}
 {%- do spec.update(arrstack.attach) %}
 {%- do spec.update(arrstack.lsio_podman) %}
 {{ container('radarr-container', spec, require=[{'user': 'user-media'}, {'file': 'arrstack-radarr-config-dir'}, {'mount': 'nfs-mount-media'}]) }}

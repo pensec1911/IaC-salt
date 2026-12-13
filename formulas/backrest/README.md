@@ -7,7 +7,10 @@ and restores** the nightly restic repos of `formulas/backup` on the NAS. It does
 prune or check anything: no plans, and every repo's prune/check schedule is disabled.
 `formulas/backup` stays the only thing that writes snapshots.
 
-Runs on docs (`https://backrest.home.ilpaa.xyz`, forward auth + Backrest's own login).
+Runs on docs (`https://backrest.home.ilpaa.xyz`). Login = Authentik's forward auth only:
+`auth_disabled: True` in `pillar/backrest.sls` (2026-12-13). Without it, Backrest asks for its
+own admin login (hash from OpenBao, below) — the break-glass switch, e.g. before opening the UI
+over an SSH tunnel while the firewall is off.
 
 ## What it manages
 
@@ -60,7 +63,7 @@ running into 02:00. The container is stopped for docs' own backup then anyway (s
 ## OpenBao (manual, one-time)
 
 ```sh
-# Backrest's login (behind Authentik). Keep the plain password in the password manager.
+# Backrest's own login (only used with auth_disabled False). Keep the plain password in the password manager.
 pw="$(openssl rand -base64 24)"
 bao kv put -mount=homelab backrest/admin password="$pw" \
   password_hash="$(mkpasswd -m bcrypt "$pw")"   # Debian: package whois
