@@ -1,4 +1,5 @@
 {% from "forgejo-runner/map.jinja" import runner with context %}
+{% from "podman/map.jinja" import podman with context %}
 
 include:
   - forgejo-runner.container
@@ -15,6 +16,24 @@ forgejo-runner-dind-prune-script:
     - user: root
     - group: root
     - mode: '0755'
+
+{#- Also a hook of the host's disk guard (formulas/podman disk_guard): over
+   its threshold it runs this prune right away instead of waiting for the
+   6h timer — the 2026-12-13 disk-full came within minutes. #}
+forgejo-runner-dind-prune-disk-guard-hook:
+  file.managed:
+    - name: {{ podman.disk_guard.hooks_dir }}/20-forgejo-runner-dind-prune
+    - user: root
+    - group: root
+    - mode: '0755'
+    - contents: |
+        #!/bin/sh
+        # Managed by Salt (formulas/forgejo-runner prune.sls) — do not edit.
+        exec {{ runner.dind_prune.script }}
+    - require:
+      - sls: podman
+      - file: podman-disk-guard-hooks-dir
+      - file: forgejo-runner-dind-prune-script
 
 {%- for kind in ['service', 'timer'] %}
 

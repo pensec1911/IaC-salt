@@ -36,6 +36,20 @@ podman-prune-{{ kind }}:
     - mode: '0644'
 {%- endfor %}
 
+{%- if podman.prune.after_apply %}
+{#- After the apply's last state, i.e. after every unit restarted onto its new
+   image: remove what the weekly run would remove. onlyif the dry run finds
+   something, so a converged host reports nothing (no drift noise) and
+   a dry run (test=True) only shows it while old images really are there. #}
+podman-prune-after-apply:
+  cmd.run:
+    - name: {{ podman.prune.script }} {{ podman.quadlet_dir }} {{ podman.prune.keep_dir }}
+    - onlyif: {{ podman.prune.script }} {{ podman.quadlet_dir }} {{ podman.prune.keep_dir }} --dry-run | grep -q '^would remove'
+    - order: last
+    - require:
+      - file: podman-prune-script
+{%- endif %}
+
 podman-prune-daemon-reload:
   cmd.run:
     - name: systemctl daemon-reload

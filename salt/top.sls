@@ -6,6 +6,7 @@ base:
   'salt-master':
     - users
     - ntp
+    - journald
     - hosts
 {%- if wazuh %}
     - wazuh-agent
@@ -24,6 +25,7 @@ base:
   'homepage':
     - users
     - ntp
+    - journald
     - hosts
 {%- if wazuh %}
     - wazuh-agent
@@ -41,6 +43,7 @@ base:
   'monitoring':
     - users
     - ntp
+    - journald
     - hosts
 {%- if wazuh %}
     - wazuh-agent
@@ -70,6 +73,7 @@ base:
   'arrstack':
     - users
     - ntp
+    - journald
     - hosts
 {%- if wazuh %}
     - wazuh-agent
@@ -90,6 +94,7 @@ base:
   'wazuh':
     - users
     - ntp
+    - journald
     - hosts
     - node-exporter
     - unattended-upgrades
@@ -103,6 +108,7 @@ base:
   'jellyfin':
     - users
     - ntp
+    - journald
     - hosts
 {%- if wazuh %}
     - wazuh-agent
@@ -124,6 +130,7 @@ base:
   'forgejo':
     - users
     - ntp
+    - journald
     - hosts
 {%- if wazuh %}
     - wazuh-agent
@@ -149,6 +156,7 @@ base:
   'gateway':
     - users
     - ntp
+    - journald
     - hosts
 {%- if wazuh %}
     - wazuh-agent
@@ -166,6 +174,7 @@ base:
   'edge':
     - users
     - ntp
+    - journald
     - hosts
 {%- if wazuh %}
     - wazuh-agent
@@ -187,6 +196,7 @@ base:
   'docs':
     - users
     - ntp
+    - journald
     - hosts
 {%- if wazuh %}
     - wazuh-agent
@@ -214,6 +224,7 @@ base:
   'cloud-edge':
     - users
     - ntp
+    - journald
     # No wazuh-agent: gateway doesn't forward 1514/1515 from the tunnel
     # (IaC-opentofu vms/gateway nftables; changing it means -replace).
     - node-exporter

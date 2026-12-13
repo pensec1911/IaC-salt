@@ -37,6 +37,23 @@
    (recyclarr) go as one ref per line into a file in keep_dir. Sunday morning, after the backup/restore
    window (02:00–06:00), so stopped-for-backup units are back.
 
+   prune.after_apply: at the end of every apply, remove what the weekly run
+   would remove anyway (prune.sls) — a bump's old image is unreferenced once
+   its unit restarted, and on 2026-12-13 a day of bumps filled monitoring's
+   root disk (UserNS=auto keeps a full ID-mapped copy of an image per user
+   namespace range, README "Day to day").
+
+   disk_guard: every `interval` a host timer (disk_guard.sls) looks at
+   `path`; at or over threshold_percent used it tries, one after the other
+   and re-measuring in between, until it is below again: apt-get clean
+   (apt_clean), the image prune above, then every executable in hooks_dir
+   (a formula drops its own cleanup there — forgejo-runner: the dind
+   prune). Never touches data (databases, TSDB, restic cache). Needs no
+   master, Prometheus or reactor, so it also works where the highstate
+   doesn't run hourly and when the full disk is monitoring itself.
+   Metrics `disk_guard_*` go to textfile_dir (node-exporter);
+   DiskGuardNotEnough / DiskGuardStale in pillar/prometheus.sls.
+
    container: defaults for every container — hardening on (NoNewPrivileges,
    all capabilities dropped, read-only root with tmpfs for /tmp, /run,
    /var/tmp), own user namespace from the subid range. A formula opts out
@@ -68,6 +85,18 @@
         'keep_dir': '/etc/containers/prune-keep.d',
         'on_calendar': 'Sun *-*-* 07:00',
         'randomized_delay': '1h',
+        'after_apply': True,
+    },
+    'disk_guard': {
+        'script': '/usr/local/sbin/podman-disk-guard',
+        'path': '/',
+        'threshold_percent': 80,
+        'interval': '10min',
+        'hooks_dir': '/etc/disk-guard.d',
+        'apt_clean': True,
+        'action_timeout': 900,
+        'textfile_dir': '/var/lib/prometheus/node-exporter',
+        'metrics_file': 'disk_guard.prom',
     },
     'container': {
         'image': '',

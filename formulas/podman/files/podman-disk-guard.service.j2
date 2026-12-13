@@ -1,0 +1,9 @@
+{%- from "podman/map.jinja" import podman with context -%}
+# Managed by Salt (formulas/podman) — do not edit.
+[Unit]
+Description=Clean up the root disk when it is nearly full (images, apt cache, formula hooks)
+
+[Service]
+Type=oneshot
+ExecStart={{ podman.disk_guard.script }}
+Nice=10
