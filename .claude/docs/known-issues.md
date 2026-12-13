@@ -90,7 +90,8 @@ Remove an entry once fixed (the fix lives in git history).
   **Again 100 % on 2026-12-13** (netbox-postgres PANICked at 12:07, recovered by itself; a git
   push failed with `unpacker error`): stopped CI job containers in dind held 6 GB — the daily
   prune's `--filter until=24h` keeps them on a busy day — plus old images from a day of bumps
-  and the retired Renovate 44 image (2 GB). `DiskFillingUp` did not fire (a jump, not a trend).
+  and the retired Renovate 44 image (2 GB). Filled within minutes of the image pulls — too
+  fast for the 6h-trend `DiskFillingUp` to be of use.
   Freed by hand: `podman-prune.service`, `docker container prune -f` and `image rm` in dind
   → 13 GB free. Open: prune stopped job containers without the age filter (they are never
   reused), and an absolute free-space alert for forgejo.
