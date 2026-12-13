@@ -1,5 +1,5 @@
 # Real values: pillar/infra-exporters.sls (monitoring). Defaults: map.jinja.
-# pve and fritzbox stay off until enabled; enable them only together with
+# pve, fritzbox and truenas_snmp stay off until enabled; enable them only together with
 # a resolved secret (see pillar/infra-exporters.sls for the guard).
 
 infra-exporters:
@@ -26,3 +26,11 @@ infra-exporters:
       sample_expiry: 5m
       # Any podman container spec key (formulas/podman README), merged last.
       podman: {}
+    truenas_snmp:
+      enabled: True
+      username: prometheus
+      auth_protocol: SHA
+      auth_password: {{ salt['sdb.get']('sdb://osvault/homelab/data/truenas/snmp?auth_password') | yaml_encode }}
+      priv_protocol: AES
+      priv_password: {{ salt['sdb.get']('sdb://osvault/homelab/data/truenas/snmp?priv_password') | yaml_encode }}
+      host_port: 9116

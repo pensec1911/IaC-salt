@@ -17,7 +17,16 @@
      mapped paths become series. Runs as nobody (65534) and reads the
      root-owned 0644 mapping through the "other" bits.
 
-   enabled: pve and fritzbox only render when pillar sets it — and
+   truenas_snmp: prom/snmp-exporter polling TrueNAS' own TRUENAS-MIB over
+     SNMPv3 (authPriv): pool health, dataset space, disk temperatures —
+     independent of Netdata's chart set, which TrueNAS changes between
+     releases. Module and auth in one config (config_dir/snmp.yml); the two
+     passwords stay out of it — the file says ${SNMP_AUTH_PASSWORD} /
+     ${SNMP_PRIV_PASSWORD}, expanded from the 0600 secret env file
+     (--config.expand-environment-variables). Multi-target like pve:
+     Prometheus passes the NAS as ?target=. Runs as nobody (65534).
+
+   enabled: pve, fritzbox and truenas_snmp only render when pillar sets it — and
    pillar/infra-exporters.sls only sets it once the secret resolves, so a
    missing secret leaves monitoring as it was. truenas needs no secret.
    host_port / graphite_port: published on monitoring; Prometheus and
@@ -62,6 +71,20 @@
         'mapping_source': 'https://raw.githubusercontent.com/Supporterino/truenas-graphite-to-prometheus/v2.2.1/graphite_mapping.conf',
         'mapping_sha256': '1bb30fd1ad4c548d56f53974fbdef23fdf45b027df6ce5edcf19158a9f55da99',
         'sample_expiry': '5m',
+        'podman': {},
+    },
+    'truenas_snmp': {
+        'enabled': False,
+        'image': 'docker.io/prom/snmp-exporter',
+        'tag': 'v0.31.0',
+        'container_name': 'snmp-exporter',
+        'host_port': 9116,
+        'container_port': 9116,
+        'username': 'prometheus',
+        'auth_protocol': 'SHA',
+        'auth_password': '',
+        'priv_protocol': 'AES',
+        'priv_password': '',
         'podman': {},
     },
 } %}

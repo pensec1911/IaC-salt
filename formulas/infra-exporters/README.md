@@ -1,7 +1,7 @@
 # infra-exporters formula
 
 Prometheus exporters for the hosts everything else depends on but that aren't Salt minions —
-the Proxmox nodes, the FRITZ!Box and TrueNAS. Before this they were only TLS/HTTP-probed. Three
+the Proxmox nodes, the FRITZ!Box and TrueNAS. Before this they were only TLS/HTTP-probed. Four
 Podman containers (Quadlet units via `formulas/podman`) on monitoring, scraped by
 `formulas/prometheus` (jobs and rules in `pillar/prometheus.sls`).
 
@@ -10,6 +10,7 @@ Podman containers (Quadlet units via `formulas/podman`) on monitoring, scraped b
 | `pve-exporter` | [prompve/prometheus-pve-exporter](https://github.com/prometheus-pve/prometheus-pve-exporter) | :9221 | PVE API, read-only token; Prometheus passes each node as `?target=` |
 | `fritz-exporter` | [pdreker/fritz_exporter](https://github.com/pdreker/fritz_exporter) | :9787 | TR-064 + web UI of the FRITZ!Box, read-only user |
 | `graphite-exporter` | [prom/graphite-exporter](https://github.com/prometheus/graphite_exporter) | :9108 (metrics), :9109 tcp/udp (Graphite in) | TrueNAS pushes its Netdata reporting data (Reporting → Exporters) |
+| `snmp-exporter` | [prom/snmp-exporter](https://github.com/prometheus/snmp_exporter) | :9116 | TrueNAS' own `TRUENAS-MIB` over SNMPv3 (pool health, dataset space, disk temperatures); Prometheus passes the NAS as `?target=` |
 
 Depends on the `podman` formula only.
 
@@ -26,15 +27,21 @@ Depends on the `podman` formula only.
   [Supporterino/truenas-graphite-to-prometheus](https://github.com/Supporterino/truenas-graphite-to-prometheus)
   (release v2.2.1, sha256-pinned, downloaded to `config_dir`) and `graphite-exporter` with it,
   strict match (unmapped paths are dropped), series expire 5 min after the last push.
+- `infra-exporters.truenas-snmp` — `snmp-exporter` with `config_dir/snmp.yml` (from
+  `files/snmp.yml.j2`: one module `truenas` walking `zpoolTable`, `datasetTable`, `hddTempTable`
+  of `TRUENAS-MIB`, enterprise 50536, and one auth `truenas_v3`, SNMPv3 authPriv). The file holds
+  `${SNMP_AUTH_PASSWORD}` / `${SNMP_PRIV_PASSWORD}` placeholders only, expanded by the exporter
+  (`--config.expand-environment-variables`) from the 0600 `.secret.env`. **Only when
+  `truenas_snmp.enabled`.**
 
-All three run with the podman defaults: read-only root, no capabilities, own user namespace.
+All four run with the podman defaults: read-only root, no capabilities, own user namespace.
 
-**Secret guard**: `pillar/infra-exporters.sls` sets `pve.enabled` / `fritzbox.enabled` only
-once the OpenBao secret resolves, and `pillar/prometheus.sls` adds the `pve` / `fritzbox` scrape
-job and rules under the same condition. Before that, monitoring's highstate (hourly self-repair)
+**Secret guard**: `pillar/infra-exporters.sls` sets `pve.enabled` / `fritzbox.enabled` /
+`truenas_snmp.enabled` only once the OpenBao secret resolves, and `pillar/prometheus.sls` adds
+the `pve` / `fritzbox` / `truenas-snmp` scrape job and rules under the same condition. Before that, monitoring's highstate (hourly self-repair)
 changes nothing for them. Removing a secret later does not remove an already deployed container
-(stop it and delete `/etc/containers/systemd/<name>.*` by hand). The TrueNAS part needs no
-secret and is always on.
+(stop it and delete `/etc/containers/systemd/<name>.*` by hand). The TrueNAS Graphite part needs
+no secret and is always on.
 
 ## Metrics and alerts
 
@@ -50,13 +57,21 @@ Names checked against the exporters' source / the mapping file:
   `fritz_wan_phys_link_status` (DSL sync / line up), `fritz_ppp_connection_state`,
   `fritz_dsl_*`, `fritz_wan_data_bytes_total`. Alerts: `FritzboxUnreachable`,
   `FritzboxWanLinkDown`, `FritzboxInternetDisconnected` (line up, PPP down).
-- **TrueNAS** (`job="truenas"`, `honor_labels` — `instance` is the hostname set in TrueNAS):
-  `zfs_pool{pool,state}` (1 = current state), `disk_temperature{serial}`, plus CPU/RAM/network/
-  disk I/O series of the mapping. Alerts: `TruenasPoolNotOnline`, `TruenasDiskHot` (> 55 °C for
-  30 min), `TruenasPoolStateMissing` (no pool state for 6 h — push not set up, or Netdata's
-  `zfspool` chart missing; fires until the manual steps below are done).
-- **Not covered**: SMART health/failing attributes — the Graphite stream has only the
-  temperature. TrueNAS' own alerts (SMART test results, pool) stay the source for that;
+- **TrueNAS over SNMP** (`job="truenas-snmp"`, `instance="truenas"`):
+  `truenas_zpool_health{pool, truenas_zpool_health="ONLINE"|"DEGRADED"|…}` (always 1, the state
+  is the label), `truenas_dataset_used_bytes` / `truenas_dataset_available_bytes{dataset}`,
+  `truenas_disk_temperature_celsius{disk}` (MIB gives m°C, scaled). Alerts once the secret
+  resolves: `TruenasPoolNotOnline`, `TruenasPoolStateMissing` (no pool state for 30 min — SNMP
+  service off or v3 credentials wrong), `TruenasPoolAlmostFull` (top-level dataset > 85 % for
+  1 h), `TruenasDiskHot` (> 55 °C for 30 min).
+- **TrueNAS over Graphite** (`job="truenas"`, `honor_labels` — `instance` is the hostname set in
+  TrueNAS): CPU/RAM/network/NFS/disk-I/O series and ARC stats of the mapping. The mapping also
+  knows `zfs_pool{pool,state}` and `disk_temperature{serial}`, but TrueNAS 25.04+ has those
+  Netdata charts off — that is why SNMP exists. Until the SNMP secret resolves, the same four
+  alert names (minus `TruenasPoolAlmostFull`) are evaluated against these Graphite series
+  instead, with `TruenasPoolStateMissing` after 6 h.
+- **Not covered**: SMART health/failing attributes and vdev error counters — neither the MIB
+  nor the Graphite stream has them. TrueNAS' own alerts (SMART test results, pool) stay the source for that;
   Scrutiny would be the dedicated SMART UI (not built).
 
 ## Manual steps
@@ -117,6 +132,24 @@ The next hourly self-repair on monitoring starts `fritz-exporter` and adds the j
 3. Check: `curl -s http://192.168.178.25:9108/metrics | grep '^zfs_pool'` shows one series per pool
    and state.
 
+### TrueNAS: SNMPv3 user
+
+1. **System → Services → SNMP → Edit** (TrueNAS UI): Location/Contact free text,
+   **SNMP v3 Support on**, Username **`prometheus`**, Authentication Type **SHA**, Password = a
+   new random one (≥ 8 chars), Privacy Protocol **AES**, Privacy Passphrase = a second random one.
+   **Community**: replace `public` with a long random string — v2c stays answerable alongside v3
+   and the exporter never uses it. Save, then switch the service **Running** and **Start
+   Automatically** on.
+2. Store both in OpenBao (the `bao` CLI, [secrets.md](../../.claude/docs/secrets.md)):
+   ```sh
+   bao kv put homelab/truenas/snmp auth_password=<password> priv_password=<passphrase>
+   ```
+3. Apply monitoring (or wait for the hourly self-repair): the container, the scrape job and the
+   SNMP rules appear together. Check: Prometheus → `truenas_zpool_health` shows every pool,
+   `up{job="truenas-snmp"}` is 1. If the exporter logs an auth error, the passwords in TrueNAS and
+   OpenBao differ.
+4. Once SNMP delivers, the Graphite step 2 above (companion `netdata.conf`) is no longer needed.
+
 ### Grafana dashboards
 
 The repo provisions dashboards from grafana.com only when they select their datasource by
@@ -130,17 +163,17 @@ by hand (Dashboards → New → Import, datasource `Prometheus`):
 
 ## Backup
 
-None: all three containers are stateless (the mapping file is downloaded, everything else comes
+None: all four containers are stateless (the mapping file is downloaded, everything else comes
 from pillar), Salt rebuilds them completely. Hence no entry in `pillar/backup.sls`. No web UI,
 so no homepage item either (the hosts themselves are on homepage already).
 
 ## Open
 
-- TrueNAS via Graphite has no SMART health and depends on Netdata's chart set, which TrueNAS
-  changes between releases. Exporters that read pool/vdev state and SMART results from the
-  TrueNAS JSON-RPC API exist (e.g. katbyte/truenas-exporter, scottrus/truenas-scale-exporter,
-  USA-RedDragon/truenas-exporter) but were all weeks old with a single maintainer (2026-11) —
-  revisit once one has a track record; it would need a read-only API key in OpenBao.
+- SMART results and vdev error counters: neither SNMP nor Graphite has them. Exporters that read
+  them from the TrueNAS JSON-RPC API exist (katbyte/truenas-exporter,
+  scottrus/truenas-scale-exporter, USA-RedDragon/truenas-exporter) but were still single-
+  maintainer, 0–1 stars and without a release since 2026-10 when checked on 2026-12-13 — SNMP
+  was built instead; revisit once one has a track record (read-only API key in OpenBao).
 - Plain HTTP between Prometheus and the exporters, TR-064 without TLS (LAN only).
 
 ## Updating
