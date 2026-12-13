@@ -69,7 +69,12 @@ Remove an entry once fixed (the fix lives in git history).
   initdbs an empty cluster in `/var/lib/postgresql/19/docker` next to the old `18/` dir and
   the apps start empty. Migration per service: dump with 18, move `/opt/<svc>/postgres` aside,
   bump, restore with 19, REINDEX/ANALYZE (rollback = old dir + old tag).
-- **pve03 `local-lvm` at 92 %** (`PveStorageAlmostFull`, before step 7) — arrstack/forgejo disks.
+- **VM disks need a cold start for `discard=on`** (IaC-opentofu PR #19, 2026-12-13): without
+  discard, fstrim never reached the thin pool (pve03 `local-lvm` 92 % at ~47 GB real use). Tofu
+  now sets `discard = "on"` with `reboot_after_update = false`, so the change stays pending until
+  `qm reboot <id>` (a reboot inside the guest doesn't apply it), then `fstrim -av` in the guest.
+  Done: arrstack, forgejo (pve03 → 59 %). Open: pve01 (87 %: homepage, edge, gateway, wazuh,
+  docs) and pve02 (monitoring, jellyfin, salt-master). openbao (LXC) isn't Tofu-managed here.
 
 ## Smaller items
 
