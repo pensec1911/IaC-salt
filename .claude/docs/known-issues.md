@@ -80,8 +80,14 @@ Remove an entry once fixed (the fix lives in git history).
   formulas/healthchecks README "Login"). Anyone who reaches jellyfin:8000 directly (edge,
   monitoring per the Proxmox firewall) could send the header themselves.
 - **Seerr has no OIDC** (v3.5.2): own login (Jellyfin accounts), no forward auth (non-admin users).
-- **NetBox Tofu provider 6.0 not merged**: a rewrite (renamed resources, state re-imports,
-  NetBox 4.6 only — we run 4.7). Renovate PR stays open until a planned migration.
+- **NetBox Tofu provider stays on 5.8** (checked 2026-12-13, IaC-opentofu `~> 5.8.0`): 6.0.1 is a
+  rewrite (renamed resources, state re-imports, tags by slug) and supports NetBox **4.6.8–4.6.10
+  only** — we run 4.7.7; upstream's "support NetBox 4.7" PR (#1062) is still open. 5.8 is tested to
+  4.6.5, so it already runs past what it knows (version warning only). Upstream put the provider
+  in *maintenance mode* (2026-12-04) in favour of NetBox Labs' own provider, so the planned
+  migration targets that one, not 6.x: roadmap "NetBox Labs Tofu provider". Close the Renovate
+  branch `renovate/netbox-6.x` unmerged. If 5.8 breaks on a NetBox bump (e.g. 4.8), that is the
+  trigger to migrate.
 - **Postgres stays on 18** (Renovate `allowedVersions <19`, 2026-11-28): 19 is out, but
   authentik, NetBox and Paperless don't test it yet. A plain tag bump would not fail — the image
   initdbs an empty cluster in `/var/lib/postgresql/19/docker` next to the old `18/` dir and
