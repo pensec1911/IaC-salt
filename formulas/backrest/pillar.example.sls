@@ -13,6 +13,8 @@ backrest:
     timezone: Europe/Berlin
     instance: homelab          # Backrest instance id, fixed once set
     admin_user: admin
+    # True = no own login, the forward auth in front is the login.
+    auth_disabled: False
     # Repo directories under /mnt/backups (= minion ids) that share the
     # repo_password below. Repos with their own password stay out.
     repos: [arrstack, jellyfin]

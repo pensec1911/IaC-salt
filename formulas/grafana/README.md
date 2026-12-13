@@ -52,5 +52,9 @@ password. If it drifts, reset it via `podman exec grafana grafana-cli admin rese
 ## SSO
 
 `pillar/grafana.sls` turns on generic OAuth against Authentik (provider `grafana`) with auto
-login; every Authentik user who gets through is Grafana Admin (only the admin group can). The
-local admin: `/login?disableAutoLogin=true`.
+login; every Authentik user who gets through is Grafana Admin (only the admin group can).
+No password login: `GF_AUTH_DISABLE_LOGIN_FORM` + `GF_AUTH_BASIC_ENABLED=false` (2026-12-13).
+
+**Break-glass** (Authentik down): set both back (`"false"` / `"true"`) in `pillar/grafana.sls`,
+apply monitoring, then `/login?disableAutoLogin=true` with the local admin (OpenBao
+`grafana/admin`). Revert afterwards.

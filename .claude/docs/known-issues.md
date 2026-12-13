@@ -39,14 +39,19 @@ Remove an entry once fixed (the fix lives in git history).
 
 - **Authentik is the single point of login** for every `auth: forward` route and the OIDC apps.
   Down → those names answer with errors. Emergency: the apps on their IP:port from a host the
-  Proxmox firewall lets through (edge, monitoring — e.g. an SSH tunnel), local logins (Grafana
-  `/login?disableAutoLogin=true`, NetBox form, Forgejo password), or switch a VM's firewall off
-  in the Proxmox UI (VM → Firewall → Options). Lost passkey:
+  Proxmox firewall lets through (edge, monitoring — e.g. an SSH tunnel), or switch a VM's
+  firewall off in the Proxmox UI (VM → Firewall → Options). Since 2026-12-13 the apps have no
+  password login of their own: Grafana, Forgejo, NetBox, PatchMon, Healthchecks get it back by a
+  pillar flip + apply (each README "Login"/"SSO" break-glass), Nextcloud via `/login?direct=1`,
+  Backrest `auth_disabled: False`; the *arr apps, Bazarr and qBittorrent have none at all then
+  (anyone who reaches the port is in). Lost passkey:
   `sudo podman exec -it authentik-worker ak create_recovery_key 10 <user>` on edge.
   akadmin = break-glass account, daily user `paul`.
-- **App logins kept on purpose** (decided 2026-11-26): the *arr apps and qBittorrent still ask
-  for their own password behind forward auth — a second layer if a VM firewall gets switched
-  off. Not "External" auth.
+- **No app login behind forward auth** (decided 2026-12-13, reverses 2026-11-26): Sonarr,
+  Radarr, Prowlarr `External`, Bazarr auth None, qBittorrent bypasses auth for edge only,
+  Backrest `auth_disabled`. The only guard besides Authentik is the Proxmox firewall (app ports
+  from edge + monitoring) — switching a VM firewall off opens these UIs to the whole LAN/tailnet
+  ACL. API keys stay required.
 - **Caddy → Proxmox/TrueNAS/OpenBao TLS isn't verified** (`tls_insecure`, self-signed certs).
   Pinning their CAs (pve-root-ca etc.) would close it.
 - **Caddy cold start** (plan F13): its image is built on edge (formulas/caddy). Gone + build

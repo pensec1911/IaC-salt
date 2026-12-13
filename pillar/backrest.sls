@@ -18,5 +18,9 @@ backrest:
       - edge
       - docs
       - wazuh
+    # No own login: Authentik's forward auth is the login (route backrest,
+    # auth: forward), decided 2026-12-13. The hash stays as break-glass —
+    # auth_disabled False brings the login back.
+    auth_disabled: True
     admin_password_hash: {{ salt['sdb.get']('sdb://osvault/homelab/data/backrest/admin?password_hash') | yaml_encode }}
     repo_password: {{ salt['sdb.get']('sdb://osvault/homelab/data/restic/repo?password') | yaml_encode }}

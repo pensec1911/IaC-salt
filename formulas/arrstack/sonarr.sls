@@ -18,6 +18,9 @@ include:
         arrstack.media_mount ~ ':/media:rw',
     ],
 } %}
+{%- if arrstack.sonarr.auth_method %}
+{%-   do spec.env.update({'SONARR__AUTH__METHOD': arrstack.sonarr.auth_method}) %}
+{%- endif %}
 {%- do spec.update(arrstack.attach) %}
 {%- do spec.update(arrstack.lsio_podman) %}
 {{ container('sonarr-container', spec, require=[{'user': 'user-media'}, {'file': 'arrstack-sonarr-config-dir'}, {'mount': 'nfs-mount-media'}]) }}

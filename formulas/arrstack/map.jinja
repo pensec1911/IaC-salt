@@ -41,6 +41,10 @@
    writable root fs and the capabilities for that, nothing more.
    Every app keeps the media uid/gid 1:1 in its user namespace: files on
    the NFS share (root_squash) and in config_base stay owned by 970.
+   sonarr/radarr/prowlarr auth_method: '' = the app's own setting
+   (config.xml, UI); otherwise passed as <APP>__AUTH__METHOD, which beats
+   config.xml — 'External' = no login in the app (a proxy in front does
+   it). The API keeps requiring its key either way.
    recyclarr: syncs TRaSH Guides quality profiles, custom formats and
    quality definitions into Sonarr/Radarr. Not a long-running container: a
    systemd timer runs `podman run --rm … sync` in gluetun's namespace (so
@@ -96,18 +100,21 @@
         'tag': '4.0.20',
         'container_name': 'sonarr',
         'port': 8989,
+        'auth_method': '',
     },
     'radarr': {
         'image': 'lscr.io/linuxserver/radarr',
         'tag': '7.0.3',
         'container_name': 'radarr',
         'port': 7878,
+        'auth_method': '',
     },
     'prowlarr': {
         'image': 'lscr.io/linuxserver/prowlarr',
         'tag': '3.1.0',
         'container_name': 'prowlarr',
         'port': 9696,
+        'auth_method': '',
     },
     'bazarr': {
         'image': 'lscr.io/linuxserver/bazarr',

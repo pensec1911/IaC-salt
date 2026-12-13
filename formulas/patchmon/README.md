@@ -79,8 +79,9 @@ the merge.
   so the provider uses the formula's "homelab OIDC email (verified)" mapping instead. No
   auto-creation (`OIDC_AUTO_CREATE_USERS` false): the e-mail must match an existing account.
 - Role from groups on every login (`OIDC_SYNC_ROLES`): `authentik Admins` → superadmin.
-- Local password login stays on as break-glass (`OIDC_DISABLE_LOCAL_AUTH` unset) — strong
-  password + TOTP on that account.
+- No local password login (`OIDC_DISABLE_LOCAL_AUTH: "true"`, 2026-12-13). **Break-glass**
+  (Authentik down): remove it from `pillar/patchmon.sls` and apply forgejo — the local account
+  (strong password + TOTP) works again.
 - Since 2.x all OIDC settings come from env as soon as one OIDC_* var is set; the UI's
   Settings → OIDC is read-only then.
 

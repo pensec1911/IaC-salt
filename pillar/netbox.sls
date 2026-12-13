@@ -14,7 +14,8 @@ netbox:
       # Login via Authentik (OIDC provider "netbox", formulas/authentik):
       # "Log in with Authentik" button; a user is created on the first login
       # (not superuser — grant that once in the admin UI or with manage.py,
-      # README). The local login form stays.
+      # README). Login form hidden (LOGIN_FORM_HIDDEN, 2026-12-13) — only
+      # "Log in with Authentik"; break-glass in the README.
       # Only the backend — REMOTE_AUTH_ENABLED would turn on header-based
       # login (Remote-User), which nothing here needs.
       REMOTE_AUTH_BACKEND: social_core.backends.open_id_connect.OpenIdConnectAuth
@@ -28,3 +29,4 @@ netbox:
           SOCIAL_AUTH_OIDC_SECRET = _f.read().strip()  # secret-scan: allow (read from the secret file)
       SOCIAL_AUTH_BACKEND_ATTRS = {'oidc': ('Authentik', 'login')}
       LOGOUT_REDIRECT_URL = '{{ oidc }}/end-session/'
+      LOGIN_FORM_HIDDEN = True

@@ -93,12 +93,17 @@ backrest-secret-{{ name }}:
         'checkPolicy': {'schedule': {'disabled': True}},
     }) %}
 {%- endfor %}
-{%- set external = {
-    'instance': backrest.instance,
-    'auth': {'users': [{
+{%- if backrest.auth_disabled %}
+{%-   set auth = {'disabled': True} %}
+{%- else %}
+{%-   set auth = {'users': [{
         'name': backrest.admin_user,
         'passwordBcrypt': '${file:/run/secrets/admin-password-hash}',
-    }]},
+    }]} %}
+{%- endif %}
+{%- set external = {
+    'instance': backrest.instance,
+    'auth': auth,
     'repos': repos,
     'plans': [],
 } %}

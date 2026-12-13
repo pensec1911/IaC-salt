@@ -12,7 +12,8 @@ patchmon:
     db_password: {{ salt['sdb.get']('sdb://osvault/homelab/data/patchmon/server?db_password') | yaml_encode }}
     # Login via Authentik (OIDC provider "patchmon", pillar/authentik.sls
     # oidc_apps, verified_email: PatchMon links an existing account only by a
-    # verified e-mail). Local login stays as break-glass (README "Login").
+    # verified e-mail). No local password login (OIDC_DISABLE_LOCAL_AUTH,
+    # 2026-12-13); break-glass: README "Login".
     oidc_client_secret: {{ salt['sdb.get']('sdb://osvault/homelab/data/authentik/oidc-patchmon?client_secret') | yaml_encode }}
     env:
       OIDC_ENABLED: "true"
@@ -27,3 +28,4 @@ patchmon:
       OIDC_SYNC_ROLES: "true"
       OIDC_DEFAULT_ROLE: readonly
       OIDC_AUTO_CREATE_USERS: "false"
+      OIDC_DISABLE_LOCAL_AUTH: "true"

@@ -63,3 +63,13 @@ Site Administration → Authentication Sources). Creating one fetches the discov
 provider has to exist first (Authentik's blueprint) — the first run may fail, the next succeeds.
 `pillar/forgejo.sls` adds `authentik`: on the first login Forgejo offers to link the Authentik
 identity to an existing local account (sign in with its password once). Registration stays off.
+
+### Login
+
+Browser login is SSO only: `app_ini.service.ENABLE_INTERNAL_SIGNIN: 'false'` hides the
+password form (2026-12-13). Git over SSH, the runner and Renovate use keys/tokens and are not
+affected; HTTP basic auth on the API/git-over-https stays on (tokens need it).
+
+**Break-glass** (Authentik down): set it to `'true'` in `pillar/forgejo.sls` and apply forgejo,
+or use the CLI on the host (`podman exec forgejo forgejo admin user ...`). Linking a *new* local
+account to Authentik also needs the form for its one password login.

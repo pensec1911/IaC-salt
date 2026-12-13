@@ -27,6 +27,8 @@
 
    admin_user / admin_password_hash: Backrest's own login behind
    Authentik's forward auth; a raw bcrypt hash (`$2y$…`) from OpenBao.
+   auth_disabled: True = no own login (the proxy in front does it). The
+   hash file is still written and bound, so flipping back is one flag.
 
    podman: spec overrides for the container (keys: formulas/podman README). #}
 {%- set defaults = {
@@ -51,6 +53,7 @@
     'timezone': 'Etc/UTC',
     'admin_user': 'admin',
     'admin_password_hash': '',
+    'auth_disabled': False,
     'repo_password': '',
     'repos': [],
     'podman': {},

@@ -87,6 +87,10 @@ ssh -t -i ~/.ssh/homelab debian@192.168.178.26 sudo podman exec -it --user 33 ne
    Done 2026-11-30 (provider ID 1).
    Then make the SSO user admin: `occ group:adduser admin <user>`. Keep the local `admin` as a
    fallback.
+   SSO-only login page (2026-12-13): `occ config:app:set user_oidc allow_multiple_user_backends
+   --value=0` — the login page goes straight to Authentik. App passwords (DAVx5, apps) keep
+   working. **Break-glass**: `https://cloud.home.<domain>/login?direct=1` shows the form for the
+   local `admin`.
 2. **Phone profiles / laptop**: Nextcloud app + DAVx5 (calendar, contacts) per profile, each with
    its own **app password** (Settings → Security → Devices & sessions) — revocable one by one.
    Each profile reaches `cloud.home.<domain>` over the tailnet (own Headscale login, admin device

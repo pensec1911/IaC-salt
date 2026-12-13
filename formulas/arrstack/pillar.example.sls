@@ -44,12 +44,16 @@ arrstack:
     sonarr:
       tag: 4.0.20
       port: 8989
+      # '' = the app's own login; External = none (proxy with forward auth in front).
+      auth_method: External
     radarr:
       tag: 6.4.4
       port: 7878
+      auth_method: External
     prowlarr:
       tag: 2.7.0
       port: 9696
+      auth_method: External
 
     bazarr:
       image: lscr.io/linuxserver/bazarr
