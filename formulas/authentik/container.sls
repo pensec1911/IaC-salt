@@ -42,6 +42,11 @@ include:
     'AUTHENTIK_DISABLE_STARTUP_ANALYTICS': 'true',
     'AUTHENTIK_ERROR_REPORTING__ENABLED': 'false',
 } %}
+{#- Base URL (2026.11+: no start without one). Seeds System > Settings only
+   while that is empty — a value set in the admin UI wins. #}
+{%- if authentik.external_host %}
+{%-   do env.update({'AUTHENTIK_WEB__BASE_URL': authentik.external_host}) %}
+{%- endif %}
 {%- do env.update({'AUTHENTIK_POSTGRESQL__PASSWORD': 'file:///run/secrets/pg_password'}) %}{#- secret-scan: allow (path of the secret file, not a value) #}
 {%- do env.update({'AUTHENTIK_SECRET_KEY': 'file:///run/secrets/secret_key'}) %}{#- secret-scan: allow (path of the secret file, not a value) #}
 {%- set volumes = [
