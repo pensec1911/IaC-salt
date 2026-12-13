@@ -76,7 +76,7 @@ prometheus:
       static_configs:
 {%- for r in routes if not r.get('local') %}
         - targets:
-            - {{ r.upstream }}
+            - {{ r.upstream ~ r.get('probe_path', '') }}
           labels:
             instance: {{ r.name }}
             group: upstream

@@ -28,6 +28,16 @@ Remove an entry once fixed (the fix lives in git history).
   forgejo (deploy source — try read-only with a manual apply), gluetun, flaresolverr (Chromium
   profile), the LinuxServer images (s6 init) and both postgres; dind privileged in the host user
   namespace. Each is worth a try with a manual apply when there's time.
+- **`UserNS=auto` keeps a full ID-mapped copy of an image per user-namespace range**
+  (seen 2026-12-13 on monitoring: 16.6 GB of copies vs 4 GB of images; grafana-oss 11.6.5 alone
+  11 copies, 7.4 GB). containers/storage chowns a copy of the image's layers whenever a
+  container starts in a range it has no copy for yet, and lists it under the image's
+  `mapped-layers` (`/var/lib/containers/storage/overlay-images/images.json`). The copies only go
+  away with the image, so a day of bumps plus restarts fills the disk until the weekly
+  `podman-prune` runs (`DiskFillingUp`/`DiskAlmostFull`). Freed by hand then:
+  `systemctl start podman-prune.service` (91 % → 51 %). Open: idmapped lower layers (no copy)
+  instead, or a prune right after bump applies. Check
+  `python3 -c` over images.json `mapped-layers` when a host's `podman system df` is far below `du`.
 - **Downtime on a migration = image pull time**: `podman.migrate` stops Docker before the
   `<id>-image` pulls run. Irrelevant now that all hosts are migrated; matters for a new host only
   if it had Docker.
