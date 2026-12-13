@@ -58,3 +58,7 @@ regardless of age (6 GB piled up within 24h on 2026-12-13 and filled the disk), 
 `docker system prune -af --filter until=24h` (job images, networks). Running jobs younger than 3h are never
 touched; keep `max_job_seconds` above every workflow's `timeout-minutes`. By hand:
 `systemctl start forgejo-runner-dind-prune.service`, `journalctl -u forgejo-runner-dind-prune`.
+
+The same script is a hook of the host's disk guard (`/etc/disk-guard.d/20-forgejo-runner-dind-prune`,
+formulas/podman README "Disk guard"): when `/` is over the guard's threshold it runs right away
+instead of waiting for the timer.

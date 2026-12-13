@@ -3,3 +3,4 @@ include:
   - podman.config
   - podman.migrate
   - podman.prune
+  - podman.disk_guard

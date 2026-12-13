@@ -35,9 +35,12 @@ Remove an entry once fixed (the fix lives in git history).
   `mapped-layers` (`/var/lib/containers/storage/overlay-images/images.json`). The copies only go
   away with the image, so a day of bumps plus restarts fills the disk until the weekly
   `podman-prune` runs (`DiskFillingUp`/`DiskAlmostFull`). Freed by hand then:
-  `systemctl start podman-prune.service` (91 % → 51 %). Open: idmapped lower layers (no copy)
-  instead, or a prune right after bump applies. Check
-  `python3 -c` over images.json `mapped-layers` when a host's `podman system df` is far below `du`.
+  `systemctl start podman-prune.service` (91 % → 51 %). Since 2026-12-13 the apply itself prunes
+  at its end (`podman-prune-after-apply`) and the host's disk guard (`podman-disk-guard.timer`,
+  over 80 % every 10 min) prunes again — formulas/podman README "Disk guard". Still open: copies
+  of an image that is *still running* can't be removed safely; idmapped lower layers (no copy)
+  would avoid them. Read `mapped-layers` in `overlay-images/images.json` when a host's
+  `podman system df` is far below `du`.
 - **Downtime on a migration = image pull time**: `podman.migrate` stops Docker before the
   `<id>-image` pulls run. Irrelevant now that all hosts are migrated; matters for a new host only
   if it had Docker.

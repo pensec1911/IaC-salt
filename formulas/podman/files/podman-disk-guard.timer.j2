@@ -1,0 +1,12 @@
+{%- from "podman/map.jinja" import podman with context -%}
+# Managed by Salt (formulas/podman) — do not edit.
+[Unit]
+Description=Check the root disk, clean up when nearly full
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec={{ podman.disk_guard.interval }}
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

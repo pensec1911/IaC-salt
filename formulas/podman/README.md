@@ -22,6 +22,8 @@ Replaced `formulas/docker` (2026-11). That formula stays in the repo, but no min
   have no egress). No-op without Docker. See "Migration from Docker".
 - `podman.prune` — `/usr/local/sbin/podman-prune` + `podman-prune.timer` (weekly), see
   "Day to day".
+- `podman.disk_guard` — `/usr/local/sbin/podman-disk-guard` + `podman-disk-guard.timer` (every
+  10 min) and `/etc/disk-guard.d/` for other formulas' cleanup hooks, see "Disk guard".
 - `macros.jinja` — `container(id, spec, require=[], watch=[])` and `network(id, name)`.
 
 ## The container macro
@@ -135,6 +137,36 @@ everything).
   into a file under `/etc/containers/prune-keep.d/` (one ref per line). By hand:
   `systemctl start podman-prune.service`,
   `journalctl -u podman-prune`.
+- Prune after a bump: the last state of every apply (`podman-prune-after-apply`, `order: last`)
+  runs the same prune when a dry run of it finds something to remove, i.e. right after the units
+  restarted onto new images. A converged host reports nothing, so it adds no drift noise
+  (`prune.after_apply: False` turns it off). Why it matters: with `UserNS=auto` podman keeps a full
+  ID-mapped copy of an image for every user-namespace range a container started in (the
+  image's `mapped-layers` in `overlay-images/images.json`) — 16.6 GB of copies for 4 GB of images
+  on monitoring (2026-12-13). The copies only go away with the image, so old images must go
+  quickly. Copies of an image that is *still running* can't be removed safely.
+
+## Disk guard
+
+`podman-disk-guard.timer` runs `podman-disk-guard` every `disk_guard.interval` (10 min, no master,
+Prometheus or reactor involved — it also works on arrstack/jellyfin outside their enforce window
+and when the full disk is the monitoring VM). At or over `threshold_percent` (80, `path` `/`) it
+cleans up one step at a time and re-measures after each, stopping once it is under again:
+
+1. `apt-get clean` (`apt_clean`)
+2. `podman-prune` (images nothing references)
+3. every executable in `/etc/disk-guard.d/`, in name order — a formula drops its own cleanup
+   there (forgejo-runner: `20-forgejo-runner-dind-prune`)
+
+Only caches and unreferenced images, never data (databases, Prometheus/Loki TSDB, restic cache).
+Output in `journalctl -u podman-disk-guard`; by hand `systemctl start podman-disk-guard.service`.
+Metrics `disk_guard_*` (textfile `disk_guard.prom`): `disk_guard_triggered`,
+`disk_guard_usage_before_percent` / `_after_percent`, `disk_guard_freed_bytes`,
+`disk_guard_failed_actions`, `disk_guard_still_over_threshold`, `disk_guard_last_check_timestamp_seconds`.
+Alerts: `DiskGuardNotEnough` (still over after the cleanups for 30 min — something else fills the
+disk) and `DiskGuardStale` (the guard didn't run for an hour); `DiskFull` etc. stay as before.
+To test: set `disk_guard:threshold_percent` low in `podman:lookup` for one host, apply, watch the
+journal, set it back.
 
 ## Pillar
 

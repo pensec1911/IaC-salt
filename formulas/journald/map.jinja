@@ -1,0 +1,11 @@
+{#- max_use: SystemMaxUse= — the most disk the persistent journal may take.
+   journald's own default is 10 % of the filesystem (4 GB on a 40 GB root,
+   2026-12-13); every host ships its journal to Loki (formulas/alloy) anyway,
+   so the local copy only has to cover "what just happened".
+
+   dropin: drop-in next to the shipped journald.conf, which stays untouched. #}
+{%- set defaults = {
+    'dropin': '/etc/systemd/journald.conf.d/10-homelab.conf',
+    'max_use': '1G',
+} %}
+{%- set journald = salt['pillar.get']('journald:lookup', default=defaults, merge=True) %}

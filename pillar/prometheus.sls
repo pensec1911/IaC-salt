@@ -249,6 +249,23 @@ prometheus:
             severity: critical
           annotations:
             summary: {% raw %}"{{ $labels.mountpoint }} on {{ $labels.instance }} has under 5% free — databases PANIC at 0: podman-prune / dind prune now"{% endraw %}
+        {#- disk_guard_* from formulas/podman (host timer every 10 min: over its
+           threshold it cleans up images/apt cache/hooks by itself). These two
+           say when that isn't enough or the guard itself stopped. #}
+        - alert: DiskGuardNotEnough
+          expr: disk_guard_still_over_threshold == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: {% raw %}"{{ $labels.instance }}: disk guard cleaned up but / is still over its threshold — something other than images fills it (du -xh /var/lib /opt; known-issues)"{% endraw %}
+        - alert: DiskGuardStale
+          expr: time() - disk_guard_last_check_timestamp_seconds > 3600
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: {% raw %}"{{ $labels.instance }}: the disk guard hasn't run for over an hour — systemctl status podman-disk-guard.timer"{% endraw %}
         - alert: MemoryLow
           expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
           for: 15m
