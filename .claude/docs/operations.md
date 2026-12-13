@@ -104,8 +104,11 @@ Every minion dry-runs its highstate hourly (`formulas/salt-minion`) and exposes 
 `SaltDriftCheckStale` / `SaltDriftCheckMissing`. On a `SaltDrift` alert: `salt '<minion>' state.apply test=True` shows
 what differs — then either apply (git is right) or commit the change (the VM is right).
 Force a check now: `salt '<minion>' schedule.run_job drift-check`.
-Self-repair (enforce): homepage, monitoring, salt-master hourly; arrstack and jellyfin only
-03:00–06:00 Berlin (`formulas/salt-minion` "Enforce window").
+Self-repair (enforce), per `pillar/top.sls`: hourly at any hour on homepage, monitoring,
+salt-master, forgejo, gateway, edge, cloud-edge and docs (`salt-minion-enforce`); arrstack and
+jellyfin only 03:00–06:00 Berlin (`salt-minion-enforce-window`, `formulas/salt-minion` "Enforce
+window"); wazuh never (manual apply). `orch.push` follows the same split: a dry run on all of
+them first, then applies one at a time.
 
 ## Inspect / debug
 
