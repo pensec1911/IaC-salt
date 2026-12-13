@@ -69,12 +69,14 @@ Remove an entry once fixed (the fix lives in git history).
   initdbs an empty cluster in `/var/lib/postgresql/19/docker` next to the old `18/` dir and
   the apps start empty. Migration per service: dump with 18, move `/opt/<svc>/postgres` aside,
   bump, restore with 19, REINDEX/ANALYZE (rollback = old dir + old tag).
-- **VM disks need a cold start for `discard=on`** (IaC-opentofu PR #19, 2026-12-13): without
-  discard, fstrim never reached the thin pool (pve03 `local-lvm` 92 % at ~47 GB real use). Tofu
-  now sets `discard = "on"` with `reboot_after_update = false`, so the change stays pending until
-  `qm reboot <id>` (a reboot inside the guest doesn't apply it), then `fstrim -av` in the guest.
-  Done: arrstack, forgejo (pve03 → 59 %). Open: pve01 (87 %: homepage, edge, gateway, wazuh,
-  docs) and pve02 (monitoring, jellyfin, salt-master). openbao (LXC) isn't Tofu-managed here.
+- **VMs need a cold start for `discard=on` and `cpu type host`** (IaC-opentofu PR #19 + #20,
+  2026-12-13): without discard, fstrim never reached the thin pool (pve03 `local-lvm` 92 % at
+  ~47 GB real use); without a CPU type the VMs ran as `qemu64` (no SSE4.2/AVX/AVX2 — slow
+  software transcoding on jellyfin). Tofu sets both with `reboot_after_update = false`, so they
+  stay pending until `qm reboot <id>` (a reboot inside the guest doesn't apply them), then
+  `fstrim -av` in the guest. Done: jellyfin (both), arrstack + forgejo (discard only — need one
+  more reboot for the CPU type). Open: pve01 (87 %: homepage, edge, gateway, wazuh, docs),
+  monitoring, salt-master. Check: `grep -m1 -o -w avx2 /proc/cpuinfo` (nodes: i5-8500T).
 
 ## Smaller items
 
@@ -95,11 +97,11 @@ Remove an entry once fixed (the fix lives in git history).
   run), only noise. Fix: a tmpfs for that path in `formulas/healthchecks` (podman spec) or turn
   the control server off via gunicorn config/env — check which the v5 image supports.
 
-- **TrueNAS sends no ZFS pool / disk temperature data yet** (2026-11-15): Graphite delivers
-  CPU/net/NFS/disk-I/O but no `zfs_pool` / `disk_temperature` (Netdata charts off in 25.04+), so
-  `TruenasPoolStateMissing` fires. Fix built 2026-12-13: SNMPv3 via `snmp-exporter`
-  (formulas/infra-exporters README "TrueNAS: SNMPv3 user") — waits for the SNMP service on
-  TrueNAS and `truenas/snmp` in OpenBao; the alerts switch to SNMP by themselves then.
+- **TrueNAS reports no disk temperatures** (2026-12-13): pool health and space come over SNMP
+  (`snmp-exporter`, formulas/infra-exporters), but `hddTempTable` stays empty — TrueNAS' SNMP
+  agent reads it from the Netdata chart `truenas_disk_temp`, which this NAS doesn't produce
+  (Graphite never had `disk_temperature` either). `TruenasDiskHot` is therefore inert. Not
+  pursued for now.
 
 - **Onboard NIC hangs under load on every node** (Intel I219-LM, `e1000e`: `Detected Hardware
   Unit Hang`, the host keeps running but loses its network). pve03 4× on 2026-11-14 (~10k hang
