@@ -54,6 +54,8 @@ include:
 arrstack-slskd-disabled-stopped:
   service.dead:
     - name: {{ arrstack.slskd.container_name }}
+    # Unit already gone: skip, or test=True reports it as a pending change (SaltDrift).
+    - onlyif: systemctl cat {{ arrstack.slskd.container_name }}
 
 {%-   for ext in ['container', 'env'] %}
 

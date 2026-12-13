@@ -12,6 +12,8 @@
 toolbox-disabled-{{ name }}-stopped:
   service.dead:
     - name: {{ name }}
+    # Unit already gone: skip, or test=True reports it as a pending change (SaltDrift).
+    - onlyif: systemctl cat {{ name }}
 
 {%-   for ext in ['container', 'env'] %}
 
