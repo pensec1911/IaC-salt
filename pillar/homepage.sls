@@ -116,6 +116,8 @@ homepage:
       items:
         - name: Nextcloud
           href: {{ urls['cloud'] }}
+          # / redirects into the SSO login, which answers the probe with 429.
+          siteMonitor: {{ urls['cloud'] }}/status.php
           icon: nextcloud.png
           description: Files, calendar, contacts, notes
 {%- if features.paperless %}

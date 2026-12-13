@@ -31,6 +31,10 @@
    own token auth (auth-default-access deny-all, formulas/ntfy: anonymous
    gets nothing); same upstream as ntfy, separate name.
 
+   probe_path: optional path the blackbox upstream probe appends (pillar/
+   prometheus.sls) — for apps whose / redirects into an SSO login that
+   rate-limits repeated hits (cloud: Nextcloud's / -> user_oidc -> 429).
+
    local: True = the upstream is a container on edge itself (by name on the
    shared Podman network) — not probed from monitoring, only via its name.
 
@@ -64,7 +68,7 @@
     {'name': 'patchmon',     'upstream': 'http://192.168.178.29:3001', 'auth': 'oidc'},
     {'name': 'git',          'upstream': 'http://192.168.178.29:3000', 'auth': 'oidc'},
     {'name': 'netbox',       'upstream': 'http://192.168.178.29:8000', 'auth': 'oidc'},
-    {'name': 'cloud',        'upstream': 'http://192.168.178.26:8080', 'auth': 'oidc'},
+    {'name': 'cloud',        'upstream': 'http://192.168.178.26:8080', 'auth': 'oidc', 'probe_path': '/status.php'},
     {'name': 'backrest',     'upstream': 'http://192.168.178.26:9898', 'auth': 'forward'},
     {'name': 'pve01',        'upstream': 'https://192.168.178.11:8006', 'auth': 'forward', 'tls_insecure': True},
     {'name': 'pve02',        'upstream': 'https://192.168.178.12:8006', 'auth': 'forward', 'tls_insecure': True},
