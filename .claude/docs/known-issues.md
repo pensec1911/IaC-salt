@@ -87,6 +87,13 @@ Remove an entry once fixed (the fix lives in git history).
   keeps every image a Quadlet unit or container uses — formulas/podman), the runner's
   `forgejo-runner-dind-prune.timer` (daily), and `DiskFillingUp` (root fills within 24h at the
   6h trend). Watch forgejo's disk after busy CI days anyway (7.6 GB free on 2026-11-26).
+  **Again 100 % on 2026-12-13** (netbox-postgres PANICked at 12:07, recovered by itself; a git
+  push failed with `unpacker error`): stopped CI job containers in dind held 6 GB — the daily
+  prune's `--filter until=24h` keeps them on a busy day — plus old images from a day of bumps
+  and the retired Renovate 44 image (2 GB). `DiskFillingUp` did not fire (a jump, not a trend).
+  Freed by hand: `podman-prune.service`, `docker container prune -f` and `image rm` in dind
+  → 13 GB free. Open: prune stopped job containers without the age filter (they are never
+  reused), and an absolute free-space alert for forgejo.
 - **Porkbun answers every unknown `*.ilpaa.xyz` name with its parking page** (wildcard record at
   Porkbun). A host without the `formulas/hosts` entries or MagicDNS resolves
   `<name>.home.ilpaa.xyz` there instead of to edge and fails TLS (seen in blackbox before its
