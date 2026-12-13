@@ -23,7 +23,8 @@
    them on change and hourly. Parameters:
      domain        zone of the apps (<name>.<domain>) and of the forward
                    auth cookie
-     external_host Authentik's own URL (https://auth.<domain>)
+     external_host Authentik's own URL (https://auth.<domain>); also seeds
+                   the Base URL setting (AUTHENTIK_WEB__BASE_URL, 2026.11+)
      admin_group   group allowed through forward auth (and to the OIDC apps)
                    — the built-in superuser group by default, so akadmin and
                    whoever is added there by hand get in.
