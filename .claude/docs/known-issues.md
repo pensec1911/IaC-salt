@@ -163,9 +163,11 @@ Remove an entry once fixed (the fix lives in git history).
   `10.2.0.1:5351`, several times an hour on 2026-10-20). gluetun retries and gets the same port
   back within seconds, so qBittorrent keeps its listen port — noise, not an outage.
 - arrstack majors: Radarr 6, Prowlarr 2, qBittorrent 5 taken 2026-11-14, Prowlarr 3 (.NET 10)
-  2026-11-28. Radarr 7 is an upstream pre-release only (LSIO: develop/nightly tags) — take it
-  once stable. Each major migrates its config/DB one-way: fresh backup first
+  2026-11-28, Radarr 7 (.NET 10) 2026-12-13. Each major migrates its config/DB one-way: fresh backup first
   (`systemctl start restic-backup.service`, formulas/backup), read the release notes, then bump.
+- Grafana 11.6 → 12.4.3 taken 2026-12-13 as the stepping stone (Angular removed, annotation
+  table rewrite). The Renovate PR for 13 stays open until 12 has run cleanly: 13 migrates
+  dashboards/folders to unified storage on start (rollback = restore the DB backup).
 
 - **Tofu drift issue stays open: permanent diff on the three `debian13_template` VMs**
   (IaC-opentofu, seen 2026-11-14, already present before the move to `backend "pg"`). Every
