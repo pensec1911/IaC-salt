@@ -5,8 +5,10 @@
 #    restart of the runner (upgrade, config change) leaves its running jobs
 #    behind in dind, unknown to the runner, so their timeout never fires
 #    (2026-11-26: 2 × 2 GB, hours old). Removed.
-# 2. docker system prune for what is older than `keep` (job images, stopped
-#    job containers, networks). A running job's container/image is in use.
+# 2. Stopped job containers, whatever their age: never reused, and on a busy
+#    CI day the `keep` filter let them pile up (2026-12-13: 6 GB, disk full).
+# 3. docker system prune for what is older than `keep` (job images — reused
+#    as a cache —, networks). A running job's container/image is in use.
 set -euo pipefail
 D=({{ runner.podman_bin }} exec -e DOCKER_HOST=tcp://127.0.0.1:{{ runner.dind_port }} {{ runner.dind_container_name }} docker)
 max_age={{ runner.dind_prune.max_job_seconds }}
@@ -21,5 +23,12 @@ for id in $("${D[@]}" ps -q --filter name=FORGEJO-ACTIONS-TASK-); do
         echo "removed orphaned job container ${name#/} (running ${age}s)"
     fi
 done
+stopped=$("${D[@]}" ps -aq --filter name=FORGEJO-ACTIONS-TASK- \
+    --filter status=exited --filter status=created --filter status=dead)
+if [ -n "$stopped" ]; then
+    # shellcheck disable=SC2086
+    "${D[@]}" rm -v $stopped >/dev/null
+    echo "removed $(echo "$stopped" | wc -l) stopped job container(s)"
+fi
 {%- endraw %}
 "${D[@]}" system prune -af --filter until={{ runner.dind_prune.keep }}

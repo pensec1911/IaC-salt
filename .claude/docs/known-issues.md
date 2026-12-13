@@ -93,8 +93,8 @@ Remove an entry once fixed (the fix lives in git history).
   and the retired Renovate 44 image (2 GB). Filled within minutes of the image pulls — too
   fast for the 6h-trend `DiskFillingUp` to be of use.
   Freed by hand: `podman-prune.service`, `docker container prune -f` and `image rm` in dind
-  → 13 GB free. Open: prune stopped job containers without the age filter (they are never
-  reused), and an absolute free-space alert for forgejo.
+  → 13 GB free. Fix on branch `forgejo-runner/disk-guard`: the dind prune removes stopped job
+  containers regardless of age, and `DiskFull` (critical, < 5 % for 2m) catches a jump.
 - **Porkbun answers every unknown `*.ilpaa.xyz` name with its parking page** (wildcard record at
   Porkbun). A host without the `formulas/hosts` entries or MagicDNS resolves
   `<name>.home.ilpaa.xyz` there instead of to edge and fails TLS (seen in blackbox before its

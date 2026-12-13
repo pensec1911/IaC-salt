@@ -21,8 +21,8 @@
    doesn't know.
    dind_prune: every 6h (prune.sls) — removes job containers running longer
    than max_job_seconds (orphans of a runner restart; keep it above every
-   workflow's timeout-minutes, trivy.yml has 90), then `docker system prune
-   -af` for what is older than `keep`.
+   workflow's timeout-minutes, trivy.yml has 90) and every stopped job
+   container, then `docker system prune -af` for what is older than `keep`.
    podman / dind_podman: spec overrides for the two containers (keys:
    formulas/podman README). #}
 {%- set defaults = {

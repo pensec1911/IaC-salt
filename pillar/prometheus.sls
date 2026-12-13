@@ -237,6 +237,18 @@ prometheus:
             severity: warning
           annotations:
             summary: {% raw %}"{{ $labels.mountpoint }} on {{ $labels.instance }} has under 10% free"{% endraw %}
+        {#- Neither alert above catches a jump: on 2026-12-13 image pulls + CI
+           filled forgejo's root within minutes (postgres PANIC, git push
+           rejected) — too fast for the 6h trend and DiskAlmostFull's 15m. #}
+        - alert: DiskFull
+          expr: >-
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"} < 0.05
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: {% raw %}"{{ $labels.mountpoint }} on {{ $labels.instance }} has under 5% free — databases PANIC at 0: podman-prune / dind prune now"{% endraw %}
         - alert: MemoryLow
           expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
           for: 15m
