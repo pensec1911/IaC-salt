@@ -18,9 +18,9 @@ nextcloud:
     # Required: the external URL (no trailing slash, no path).
     url: https://cloud.home.example
     # Optional — overrides for formulas/nextcloud/map.jinja defaults.
-    tag: 34.0.6-apache
+    tag: 34.0.7-apache
     postgres_tag: 18.7-alpine
-    valkey_tag: 9.2.1-alpine
+    valkey_tag: 9.2.2-alpine
     http_port: 8080
     admin_user: admin
     trusted_domains: [localhost, 192.168.178.26]   # install time only

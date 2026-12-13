@@ -8,7 +8,7 @@
 forgejo:
   # Optional — overrides for formulas/forgejo/map.jinja defaults.
   lookup:
-    tag: 15.0.10-rootless
+    tag: 15.0.13-rootless
     uid: 972
     gid: 972
     timezone: Etc/UTC
