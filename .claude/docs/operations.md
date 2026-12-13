@@ -112,9 +112,9 @@ them first, then applies one at a time.
 
 ## Disk full
 
-Hosts clean up after themselves (formulas/podman "Disk guard"): the apply prunes old images at its
+Podman hosts clean up after themselves (formulas/podman "Disk guard"): the apply prunes old images at its
 end, `podman-disk-guard.timer` does the cleanup every 10 min once `/` is over 80 %, journald is
-capped at 1 GB (formulas/journald). Alerts `DiskGuardNotEnough` / `DiskGuardStale` mean the
+capped at 1 GB on every host (formulas/journald). Alerts `DiskGuardNotEnough` / `DiskGuardStale` mean the
 automatic part isn't enough or stopped; `DiskAlmostFull` / `DiskFull` still fire as before.
 First look: `journalctl -u podman-disk-guard -n 50`, then `du -xh --max-depth=2 /var/lib /opt |
 sort -h | tail`, `podman system df` against `du /var/lib/containers` (mapped copies, known-issues).

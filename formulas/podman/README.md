@@ -148,7 +148,7 @@ everything).
 
 ## Disk guard
 
-`podman-disk-guard.timer` runs `podman-disk-guard` every `disk_guard.interval` (10 min, no master,
+On every host that runs `formulas/podman` (not salt-master, gateway, wazuh), `podman-disk-guard.timer` runs `podman-disk-guard` every `disk_guard.interval` (10 min, no master,
 Prometheus or reactor involved — it also works on arrstack/jellyfin outside their enforce window
 and when the full disk is the monitoring VM). At or over `threshold_percent` (80, `path` `/`) it
 cleans up one step at a time and re-measures after each, stopping once it is under again:
@@ -162,7 +162,8 @@ Only caches and unreferenced images, never data (databases, Prometheus/Loki TSDB
 Output in `journalctl -u podman-disk-guard`; by hand `systemctl start podman-disk-guard.service`.
 Metrics `disk_guard_*` (textfile `disk_guard.prom`): `disk_guard_triggered`,
 `disk_guard_usage_before_percent` / `_after_percent`, `disk_guard_freed_bytes`,
-`disk_guard_failed_actions`, `disk_guard_still_over_threshold`, `disk_guard_last_check_timestamp_seconds`.
+`disk_guard_failed_actions`, `disk_guard_still_over_threshold`, `disk_guard_threshold_percent`,
+`disk_guard_last_check_timestamp_seconds`, `disk_guard_last_trigger_timestamp_seconds`.
 Alerts: `DiskGuardNotEnough` (still over after the cleanups for 30 min — something else fills the
 disk) and `DiskGuardStale` (the guard didn't run for an hour); `DiskFull` etc. stay as before.
 To test: set `disk_guard:threshold_percent` low in `podman:lookup` for one host, apply, watch the

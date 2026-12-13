@@ -31,6 +31,7 @@ forgejo-runner-dind-prune-disk-guard-hook:
         # Managed by Salt (formulas/forgejo-runner prune.sls) — do not edit.
         exec {{ runner.dind_prune.script }}
     - require:
+      - sls: podman
       - file: podman-disk-guard-hooks-dir
       - file: forgejo-runner-dind-prune-script
 
