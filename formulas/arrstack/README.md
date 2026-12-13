@@ -102,8 +102,11 @@ Sonarr/Radarr still pick the releases — Recyclarr only maintains their setting
   (no x265 for HD). Config: `recyclarr:instances` (map.jinja defaults, `pillar.example.sls`),
   rendered to `/opt/arrstack/recyclarr/recyclarr.yml`.
 - Run: `recyclarr-sync.timer` daily ~07:00 Berlin (after the 02:00 backup and the 03:00–06:00
-  enforce window) → `/usr/local/sbin/recyclarr-sync` → `podman run --rm … sync` in gluetun's
+  enforce window) → `/usr/local/sbin/recyclarr-sync` → `podman run --rm … recyclarr sync` in gluetun's
   namespace. No permanent container. By hand: `sudo systemctl start recyclarr-sync`.
+- Since v9 (.NET 10 native build) it needs an x86-64-v2 CPU (SSE4.2/POPCNT): on `qemu64` the
+  container dies at once with "The current CPU is missing one or more of the following
+  instruction sets". arrstack has to run with `cpu type host` (IaC-opentofu).
 - **API keys**: read from each app's `config.xml` at run time, passed as env vars
   (`!env_var` in recyclarr.yml). Not in OpenBao: the apps generate them, a copy would only drift.
 - Metrics `recyclarr_*` (textfile) → `RecyclarrSyncFailed` / `RecyclarrSyncStale`.

@@ -31,7 +31,7 @@ rc=0
     -e {{ app | upper }}_API_KEY \
 {%- endfor %}
     -v {{ arrstack.config_base }}/recyclarr:/config \
-    {{ rc.image }}:{{ rc.tag }} sync || rc=$?
+    {{ rc.image }}:{{ rc.tag }} recyclarr sync || rc=$?
 
 last_success=0
 if [ "$rc" -eq 0 ]; then
