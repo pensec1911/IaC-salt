@@ -74,8 +74,8 @@ Remove an entry once fixed (the fix lives in git history).
   ~47 GB real use); without a CPU type the VMs ran as `qemu64` (no SSE4.2/AVX/AVX2 — slow
   software transcoding on jellyfin). Tofu sets both with `reboot_after_update = false`, so they
   stay pending until `qm reboot <id>` (a reboot inside the guest doesn't apply them), then
-  `fstrim -av` in the guest. Done (both + trimmed): jellyfin, homepage, monitoring, edge.
-  arrstack + forgejo: discard done, CPU type pending. Still both pending: gateway, wazuh, docs,
+  `fstrim -av` in the guest. Done (both + trimmed): jellyfin, homepage, monitoring, edge, arrstack.
+  forgejo: discard done, CPU type pending. Still both pending: gateway, wazuh, docs,
   salt-master — they pick it up at their next `qm reboot`, no hurry (pve01 `local-lvm` ~87 %
   until gateway/wazuh/docs are trimmed). Check: `grep -m1 -o -w avx2 /proc/cpuinfo`
   (nodes: i5-8500T).
