@@ -131,7 +131,22 @@ Remove an entry once fixed (the fix lives in git history).
   `orch.push`). It is harmless while those hosts have no drift, but it bypasses the 03:00–06:00
   window. Possible fixes: the start reactor only applies if the minion itself just booted (an
   uptime check in an orchestrate step), or it runs the drift check instead of a highstate on
-  minions that already have one.
+  minions that already have one. The same start reactor fires after a VM reboot: on
+  2026-12-13 a `qm reboot` of arrstack at 12:00 applied the pending Radarr 7 bump at once,
+  not in the night window.
+
+- **gitfs on the master hangs when Forgejo restarts during a fetch** (2026-12-13, Forgejo
+  15.0.13 update via its own self-repair). The master's `FileserverUpdate` process kept a dead
+  TCP connection to forgejo:2222 open (no keepalive) and held
+  `/var/cache/salt/master/gitfs/work/formulas/_/update.lk` for good. Every later
+  `fileserver.update` only logged "Update lock file is present … skipping", so the master
+  served the old revision. Silent: a `/deploy` dry run came back clean ("no changes")
+  against the stale files, and `orch.push`/the night window would apply the old state. Check: `update.lk` older than a few minutes
+  and `sudo ss -tnp | grep :2222` shows an ESTAB from the salt-master process. Fix: close that
+  one connection (`sudo ss -K -tn dst 192.168.178.29 dport = :2222 sport = :<port>`) — the
+  fetch fails and the process drops the lock itself; fallback `salt-run cache.clear_git_lock
+  gitfs type=update`. Lasting fix (open): TCP keepalive / an SSH `ServerAliveInterval` for the
+  gitfs remote, or an alert on the age of `update.lk`.
 
 - **A fresh VM from Tofu installs the newest 3008.\*, not the pinned Salt version.** The
   bootstrap pin (`IaC-opentofu` `modules/vm-instance`, `salt-pin-1001` = `3008.*`) only fixes
