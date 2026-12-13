@@ -53,7 +53,8 @@ logs are stored by Forgejo (backed up with it).
 
 `forgejo-runner-dind-prune.timer` (every 6h, `prune.sls`) first removes job containers running
 longer than 3h — a runner restart (upgrade, config change) leaves its running jobs behind in
-dind, where no timeout ever stops them (2 × 2 GB on 2026-11-26) — then runs `docker system prune
--af --filter until=24h` (job images, stopped containers). Jobs younger than 3h are never
+dind, where no timeout ever stops them (2 × 2 GB on 2026-11-26) — then every stopped job container
+regardless of age (6 GB piled up within 24h on 2026-12-13 and filled the disk), then runs
+`docker system prune -af --filter until=24h` (job images, networks). Running jobs younger than 3h are never
 touched; keep `max_job_seconds` above every workflow's `timeout-minutes`. By hand:
 `systemctl start forgejo-runner-dind-prune.service`, `journalctl -u forgejo-runner-dind-prune`.
