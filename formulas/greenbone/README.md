@@ -58,8 +58,8 @@ Setup, in order:
 1. Key pair (on your workstation, then delete the local copy):
    `ssh-keygen -t ed25519 -N '' -C gvm-scan -f /tmp/gvm-scan`
    `bao kv put -mount=homelab greenbone/scan public_key=@/tmp/gvm-scan.pub private_key=@/tmp/gvm-scan`
-2. IaC-opentofu `firewall.tf`: allow SSH (22/tcp) from `greenbone` (.32) to the LAN VMs — user
-   applies. Until then those hosts stay unauthenticated-only.
+2. Network: nothing to do — `fw_common` in IaC-opentofu `firewall.tf` already allows SSH from the
+   whole LAN on every VM (checked from greenbone: port 22 open on all minions incl. cloud-edge).
 3. `/deploy all` (creates the account everywhere; `salt-minion-enforce` does the rest within the hour).
 4. GSA → Configuration → Credentials → New: type *Username + SSH Key*, name `gvm-scan`, username
    `gvm-scan`, upload the private key (paste from `bao kv get -field=private_key -mount=homelab greenbone/scan`).
