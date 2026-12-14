@@ -124,7 +124,8 @@ root, gvmd/ospd as `gvm`).
 
 ## Backup
 
-`pillar/backup.sls`: a `pg_dump` of gvmd's database (targets, tasks, results, users) and gvmd's
+`pillar/backup.sls`: a `pg_dump` of gvmd's database (targets, tasks, results, users; **without** the
+`scap`/`scap2`/`cert` schemas — the NVD feed is ~25 GB and gvmd rebuilds it) and gvmd's
 data volume. Feeds, plugins, images are re-fetchable.
 
 ## Pillar
