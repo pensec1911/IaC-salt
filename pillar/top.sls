@@ -10,7 +10,7 @@ base:
     - salt-minion-version
     - healthchecks-ping
 
-  'homepage,monitoring,salt-master,forgejo,gateway,edge,cloud-edge,docs':
+  'homepage,monitoring,salt-master,forgejo,gateway,edge,cloud-edge,docs,greenbone':
     - match: list
     - salt-minion-enforce
 
@@ -18,12 +18,12 @@ base:
     - match: list
     - salt-minion-enforce-window
 
-  'arrstack,jellyfin,monitoring,wazuh,forgejo,gateway,edge,cloud-edge,salt-master,docs':
+  'arrstack,jellyfin,monitoring,wazuh,forgejo,gateway,edge,cloud-edge,salt-master,docs,greenbone':
     - match: list
     - backup
 
   # LAN minions: the edge route names in /etc/hosts (formulas/hosts).
-  'salt-master,homepage,monitoring,arrstack,wazuh,jellyfin,forgejo,gateway,edge,docs':
+  'salt-master,homepage,monitoring,arrstack,wazuh,jellyfin,forgejo,gateway,edge,docs,greenbone':
     - match: list
     - hosts
 
@@ -84,3 +84,6 @@ base:
 {%- endif %}
     - nextcloud
     - backrest
+
+  'greenbone':
+    - greenbone

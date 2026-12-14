@@ -32,6 +32,11 @@
   ],
   "packageRules": [
     {
+      "description": "Greenbone images are pinned by digest (tag@sha256:…) because the registry has only rolling tags; the regex manager can't read that — bump by hand (formulas/greenbone README \"Updating\")",
+      "matchDepNames": ["registry.community.greenbone.net/**"],
+      "enabled": false
+    },
+    {
       "description": "LSIO qBittorrent: tags 20.x/14.x are ancient pre-5.x releases from an older tag scheme, not upgrades",
       "matchDepNames": ["lscr.io/linuxserver/qbittorrent"],
       "allowedVersions": "<14.0.0"

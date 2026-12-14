@@ -1,0 +1,75 @@
+{#- Greenbone Community Edition (OpenVAS scanner + gvmd + GSA web UI) on its
+   own VM, as Quadlet units via the podman macro. Layout follows upstream's
+   compose.yaml (greenbone.github.io/docs/latest/22.4/container/), with these
+   differences, all deliberate:
+
+   - Images are pinned by digest (`tag: stable@sha256:…`): Greenbone publishes
+     only rolling tags (stable/latest/edge), no versions. Renovate can't read
+     the combined tag, so renovate.json ignores this registry — bump by hand
+     (README "Updating"). The digests are the multi-arch index digests of the
+     tags noted next to each image.
+   - No data containers (vulnerability-tests, notus-data, scap-data,
+     cert-bund-data, dfn-cert-data, data-objects, report-formats): the feeds
+     come from the greenbone-feed-sync image on a daily timer instead
+     (feed.sls). Data containers ship a snapshot frozen at image build — with
+     pinned digests that would never update.
+   - No `openvas` (log tail) and no always-on `gvm-tools`: the tools image runs
+     as a one-shot (notify.py).
+   - One-shots (pg-gvm-migrator, gpg-data, configure-openvas, gvm-config) are
+     `podman run --rm` states guarded by a marker per image, not units.
+
+   userns host: ~12 containers share named volumes and sockets whose files the
+   images create with their own uids (gvm, postgres, redis). Per-container
+   `UserNS=auto` ranges (the repo default) would each see foreign uids, and
+   a shared mapping is impossible with stock images. The VM runs nothing else;
+   capabilities stay the Podman default set, root fs read-write,
+   no_new_privileges off (ospd-openvas runs openvas through sudo). Tighten via
+   `podman`/`<name>_podman` in pillar once the stack is proven.
+
+   Scans are NOT managed here: targets, tasks and schedules are created by
+   hand in GSA (keep scans out of the 02:00–06:00 backup/reboot window —
+   capacity.md rule 4). Salt only installs the stack, syncs the feeds (daily
+   12:00 Berlin) and announces finished reports of any task on ntfy (every
+   15 min).
+
+   admin_password / ntfy_token: from OpenBao (pillar), empty = that part is  secret-scan: allow (doc text)
+   skipped (notifications) instead of failing. Written as
+   0600 files, never passed as state args. #}
+{%- set reg = 'registry.community.greenbone.net/community' %}
+{%- set defaults = {
+    'network': 'greenbone',
+    'base_dir': '/opt/greenbone',
+    'secrets_dir': '/opt/greenbone/secrets',
+    'scripts_dir': '/opt/greenbone/scripts',
+    'state_dir': '/opt/greenbone/state',
+    'marker_dir': '/var/lib/greenbone-init',
+    'https_port': 443,
+    'feed_on_calendar': '*-*-* 12:00:00',
+    'feed_randomized_delay': '30min',
+    'notify_interval': '15min',
+    'ntfy_url': '',
+    'ntfy_topic': 'alerts-scan',
+    'ntfy_token': '',
+    'admin_user': 'admin',
+    'admin_password': '',
+    'podman': {},
+    'container_defaults': {'userns': 'host', 'read_only': False, 'drop_caps': [], 'no_new_privileges': False},
+    'scanner_caps': ['NET_ADMIN', 'NET_RAW'],
+    'scanner_podman_args': ['--security-opt', 'seccomp=unconfined', '--security-opt', 'apparmor=unconfined'],
+    'images': {
+        'pg-gvm':              {'image': reg ~ '/pg-gvm',              'tag': 'stable@sha256:4f03fb67e8d2fbe142402b5bbf78bda8c89ae5e2b0fa88d6c0a4aa0f72891ad0'},
+        'pg-gvm-migrator':     {'image': reg ~ '/pg-gvm-migrator',     'tag': 'stable@sha256:c46ff32b25a94c1ce8040183d2ae7c3ce5cee700a2388e89457c3170d0a348a7'},
+        'gvmd':                {'image': reg ~ '/gvmd',                'tag': 'stable@sha256:ac6038804a1c6ab7f8aa6138377b1a742ceaf92ea8783a0f153715a52362c3ed'},
+        'gsa':                 {'image': reg ~ '/gsa',                 'tag': 'stable-slim@sha256:481d683c7f60c6c0e95669652692d1fb55436edaf97f88ab7c5185c328f7d2db'},
+        'gsad':                {'image': reg ~ '/gsad',                'tag': 'stable@sha256:cf2bae8839bd8d65f6a578274956ec9979f97c434fe185af6e55d6aa43187215'},
+        'gvm-config':          {'image': reg ~ '/gvm-config',          'tag': 'latest@sha256:1562f72735b9b5b46f7020b28f57b8cdaf5c56eace51abb23f2a4fd8e25c680a'},
+        'nginx':               {'image': reg ~ '/nginx',               'tag': 'latest@sha256:aca81e47815d117edc2e49fe93a0f40bd25116f16a3db16a753e4ff228576b9d'},
+        'openvas-scanner':     {'image': reg ~ '/openvas-scanner',     'tag': 'stable@sha256:139b37f344cffc5f7b69f347ce68cf40e33b40808ffff9b49c895d1849dd8720'},
+        'ospd-openvas':        {'image': reg ~ '/ospd-openvas',        'tag': 'stable@sha256:31a85272abc77521c98451ce6834ed7d2f887e98ff1b26ff3fd94f00d000b169'},
+        'redis-server':        {'image': reg ~ '/redis-server',        'tag': 'stable@sha256:83227e34b276bf7c7453a91bbfc070341af58f7ff40eb707ed6724965fe3846c'},
+        'gpg-data':            {'image': reg ~ '/gpg-data',            'tag': 'latest@sha256:4b4ae066aa0db5d2a1991f9633627c2088a29ddf19fa133133779e8b5df87f66'},
+        'greenbone-feed-sync': {'image': reg ~ '/greenbone-feed-sync', 'tag': 'stable@sha256:8dca5e614bba125ecf00df10af8b1ebdd89ea7a0b5e65da1a538e878090134bb'},
+        'gvm-tools':           {'image': reg ~ '/gvm-tools',           'tag': 'stable@sha256:53d294ab34b1a7fe3582826560aa8a6dcdfb395e396b195a03dd7d4b3b9cd885'},
+    },
+} %}
+{%- set greenbone = salt['pillar.get']('greenbone:lookup', default=defaults, merge=True) %}

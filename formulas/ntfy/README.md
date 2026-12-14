@@ -30,9 +30,10 @@ syncs them into `auth.db` on every start and deletes provisioned entries no long
 | `admin` | admin | everything | phone app / web app login |
 | `alertmanager` | user | write-only on `alerts-*` | Alertmanager, via its token (`Authorization: Bearer`) |
 | `healthchecks` | user | write-only on `alerts-critical` | Healthchecks' ntfy integration (`formulas/healthchecks`), via its token; only declared once `ntfy/healthchecks` resolves (`extra_publishers`) |
+| `greenbone` | user | write-only on `alerts-scan` | Greenbone's scan summaries (`formulas/greenbone`), via its token; only declared once `ntfy/greenbone` resolves |
 
 Topics: `alerts-critical`, `alerts-warning` (Alertmanager routes by `severity`, see
-`pillar/alertmanager.sls`). New publishers: another `extra_publishers` entry (user, bcrypt hash,
+`pillar/alertmanager.sls`), `alerts-scan` (Greenbone only — not Alertmanager, a scan finding isn't an outage). New publishers: another `extra_publishers` entry (user, bcrypt hash,
 token, topics) in `pillar/ntfy.sls` — never share the Alertmanager token.
 
 ## OpenBao
@@ -58,8 +59,8 @@ between fail to deliver and are retried.
 ## Manual steps
 
 - Phone: install the ntfy app (Android: F-Droid or Play), add server
-  `http://192.168.178.24:8090`, log in as `admin`, subscribe to `alerts-critical` and
-  `alerts-warning`. Android: allow the app to ignore battery optimisation (instant delivery
+  `http://192.168.178.24:8090`, log in as `admin`, subscribe to `alerts-critical`,
+  `alerts-warning` and `alerts-scan`. Android: allow the app to ignore battery optimisation (instant delivery
   keeps a connection open). LAN only — no notifications away from home Wi-Fi yet.
 - Test after the first apply (from the LAN, token from OpenBao):
   `curl -H "Authorization: Bearer <token>" -d test http://192.168.178.24:8090/alerts-warning`;
