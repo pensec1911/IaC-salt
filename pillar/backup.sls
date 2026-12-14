@@ -14,8 +14,10 @@
    copying their live data dir, which is excluded (netbox/patchmon: the
    dump lands in /opt/<service>/dump; secrets come from OpenBao, valkey is only a queue/
    cache). The dumped container keeps running.
-   greenbone: gvmd's Postgres (targets, tasks, results, users) as a dump; the
-   rest of the stack is feeds/plugins that greenbone-feed-sync re-fetches.
+   greenbone: gvmd's Postgres (targets, tasks, results, users) as a dump
+   WITHOUT the scap/scap2/cert schemas (the NVD/CERT feed data, ~25 GB — gvmd
+   rebuilds them from the feed); the rest of the stack is feeds/plugins that
+   greenbone-feed-sync re-fetches.
    gvmd_data_vol is gvmd's own state (/var/lib/gvm), a named Podman volume. #}
 {#- salt-master: /var/backups/openbao is OpenBao's Raft snapshot
    (formulas/openbao-snapshot, 01:30, before this run). #}
@@ -142,7 +144,9 @@
         'stop_containers': [],
         'dumps': [
             {'container': 'pg-gvm',
-             'command': ['runuser', '-u', 'postgres', '--', 'pg_dump', '-Fc', 'gvmd'],
+             'command': ['runuser', '-u', 'postgres', '--', 'pg_dump', '-Fc',
+                         '--exclude-schema=scap', '--exclude-schema=scap2',
+                         '--exclude-schema=cert', 'gvmd'],
              'file': '/opt/greenbone/dump/gvmd.pgdump',
              'format': 'pg_custom'},
         ],
