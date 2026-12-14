@@ -13,7 +13,10 @@
    dumps: server DBs (Postgres) are dumped before the run instead of
    copying their live data dir, which is excluded (netbox/patchmon: the
    dump lands in /opt/<service>/dump; secrets come from OpenBao, valkey is only a queue/
-   cache). The dumped container keeps running. #}
+   cache). The dumped container keeps running.
+   greenbone: gvmd's Postgres (targets, tasks, results, users) as a dump; the
+   rest of the stack is feeds/plugins that greenbone-feed-sync re-fetches.
+   gvmd_data_vol is gvmd's own state (/var/lib/gvm), a named Podman volume. #}
 {#- salt-master: /var/backups/openbao is OpenBao's Raft snapshot
    (formulas/openbao-snapshot, 01:30, before this run). #}
 {#- docs: Nextcloud's html/config (config.php: instanceid, secret,
@@ -126,6 +129,21 @@
             {'container': 'nextcloud-postgres',
              'command': ['pg_dump', '-U', 'nextcloud', '-Fc', 'nextcloud'],
              'file': '/opt/nextcloud/dump/nextcloud.pgdump',
+             'format': 'pg_custom'},
+        ],
+    },
+    'greenbone': {
+        'paths': [
+            '/opt/greenbone/dump',
+            '/opt/greenbone/state',
+            '/var/lib/containers/storage/volumes/gvmd_data_vol/_data',
+        ],
+        'excludes': [],
+        'stop_containers': [],
+        'dumps': [
+            {'container': 'pg-gvm',
+             'command': ['runuser', '-u', 'postgres', '--', 'pg_dump', '-Fc', 'gvmd'],
+             'file': '/opt/greenbone/dump/gvmd.pgdump',
              'format': 'pg_custom'},
         ],
     },

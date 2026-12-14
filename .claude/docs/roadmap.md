@@ -121,17 +121,6 @@ No order agreed; pick as needed.
   deleted on a Renovate bump (keep only the deployed tag); does it make the Trivy issue
   report redundant.
 
-### Greenbone / OpenVAS (network vulnerability scanning)
-
-- **Why**: Trivy/Dependency-Track see image contents; nothing looks at the hosts from the
-  network side (open ports, weak TLS, default creds, outdated services on non-minions like
-  Proxmox, TrueNAS, FRITZ!Box, omada-controller).
-- **Sketch**: Greenbone Community containers on a container host, scheduled weekly scan of the
-  LAN range; scan target list from pillar (or later NetBox). Not always-on heavy if feeds +
-  scanner are stopped between runs. Homepage tile + backup (gvmd postgres: targets, results).
-- **Open**: RAM/CPU during scans (~4–8 GB); feed sync size; authenticated scans (SSH creds in
-  OpenBao) or unauthenticated only; how results reach ntfy (GMP API script vs. mail).
-
 ### Nuclei (scheduled web-UI scanning)
 
 - **Why**: cheap complement to Greenbone for the web UIs on homepage — misconfigurations,
