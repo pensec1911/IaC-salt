@@ -46,6 +46,31 @@ Tighten per container through `greenbone:lookup:podman:<name>` once it runs.
 Not managed by Salt. In GSA: Configuration → Targets/Credentials, Scans → Tasks (+ schedule).
 Keep scheduled scans out of 02:00–06:00 Berlin (backups, restore test, reboots; capacity.md rule 4).
 
+### Authenticated scans (Linux minions)
+
+`pillar/GLOBAL.sls` adds the account `gvm-scan` on **every** minion once OpenBao holds
+`greenbone/scan` → `public_key` (empty = no account, nothing fails). The account is unprivileged:
+no sudo, no password, SSH key only. Greenbone's Linux local security checks only read the package
+database (`dpkg -l`, `uname`, `/etc/os-release`), which needs no root.
+
+Setup, in order:
+
+1. Key pair (on your workstation, then delete the local copy):
+   `ssh-keygen -t ed25519 -N '' -C gvm-scan -f /tmp/gvm-scan`
+   `bao kv put -mount=homelab greenbone/scan public_key=@/tmp/gvm-scan.pub private_key=@/tmp/gvm-scan`
+2. IaC-opentofu `firewall.tf`: allow SSH (22/tcp) from `greenbone` (.32) to the LAN VMs — user
+   applies. Until then those hosts stay unauthenticated-only.
+3. `/deploy all` (creates the account everywhere; `salt-minion-enforce` does the rest within the hour).
+4. GSA → Configuration → Credentials → New: type *Username + SSH Key*, name `gvm-scan`, username
+   `gvm-scan`, upload the private key (paste from `bao kv get -field=private_key -mount=homelab greenbone/scan`).
+5. Targets: the minion IPs (inventory.md), SSH credential `gvm-scan`, port 22. Keep non-Linux hosts
+   (FRITZ!Box, Proxmox, TrueNAS, OpenBao) in a separate unauthenticated target.
+6. Task: scan config *Full and fast*, schedule outside 02:00–06:00 Berlin. Compare the first report
+   against an unauthenticated run: "authenticated" shows up as *Package Checks* /
+   *Local Security Checks* results; if absent, the login failed (see the host's *SSH Login* result).
+
+Rotate: new key pair, same `bao kv put`, replace the GSA credential, deploy.
+
 What a scan from this VM sees: the Proxmox firewall (IaC-opentofu `firewall.tf`) drops inbound on
 every Tofu VM except its rule list, so app ports open only for edge/monitoring are invisible — the
 view of a LAN attacker. The FRITZ!Box, Proxmox, TrueNAS and OpenBao are unfiltered. *Full and fast*

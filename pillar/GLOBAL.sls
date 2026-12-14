@@ -24,3 +24,16 @@ users:
       # for the debian cloud-init user (IaC-opentofu terraform.tfvars).
       ssh_authorized_keys:
         - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPueLg6VgGT+b2+3HVaDVMFlOcB0UKIUG+MMwajT3ncp homelab"
+    {%- set scan_pub = salt['sdb.get']('sdb://osvault/homelab/data/greenbone/scan?public_key') or '' %}
+    {%- if scan_pub %}
+    # Greenbone authenticated scans (formulas/greenbone README, "Authenticated
+    # scans"): unprivileged, no sudo, no password, key login only. Absent until
+    # the key pair is in OpenBao. Public key only — the private key lives in
+    # GSA's credential store.
+    - name: gvm-scan
+      system: true
+      shell: /bin/bash
+      home: /var/lib/gvm-scan
+      ssh_authorized_keys:
+        - {{ scan_pub | yaml_encode }}
+    {%- endif %}
