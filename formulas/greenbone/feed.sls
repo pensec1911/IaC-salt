@@ -22,18 +22,31 @@ greenbone-feed-sync-script:
         # Managed by Salt (formulas/greenbone) — do not edit.
         set -eu
         marker={{ greenbone.marker_dir }}/feed-synced
+        vols="-v vt_data_vol:/var/lib/openvas/plugins \
+          -v notus_data_vol:/var/lib/notus \
+          -v scap_data_vol:/var/lib/gvm/scap-data \
+          -v cert_data_vol:/var/lib/gvm/cert-data \
+          -v data_objects_vol:/var/lib/gvm/data-objects/gvmd"
         run() {
-          {{ podman.bin }} run --rm --userns host \
-            -v vt_data_vol:/var/lib/openvas/plugins \
-            -v notus_data_vol:/var/lib/notus \
-            -v scap_data_vol:/var/lib/gvm/scap-data \
-            -v cert_data_vol:/var/lib/gvm/cert-data \
-            -v data_objects_vol:/var/lib/gvm/data-objects/gvmd \
-            {{ fi.image }}:{{ fi.tag }} greenbone-feed-sync --type "$1"
+          {{ podman.bin }} run --rm --userns host --user root $vols \
+            --entrypoint greenbone-feed-sync \
+            {{ fi.image }}:{{ fi.tag }} --user root --group root --type "$1"
+        }
+        # root + own entrypoint: the image's entrypoint drops to the gvm user,
+        # which can't write the (root-owned) named volumes.
+        # nasl: rsync itself, same flags as the tool. The tool's python wrapper
+        # grows to 5+ GB (OOM on a 6 GB VM) while rsync needs ~10 MB.
+        run_nasl() {
+          {{ podman.bin }} run --rm --userns host --user root $vols --entrypoint rsync \
+            {{ fi.image }}:{{ fi.tag }} \
+            --links --times --omit-dir-times --recursive --partial -q --delete \
+            --perms --chmod=Fugo+r,Fug+w,Dugo-s,Dugo+rx,Dug+w \
+            --copy-unsafe-links --hard-links \
+            {{ greenbone.nasl_url }} /var/lib/openvas/plugins
         }
         for type in nasl notus scap cert gvmd-data; do
           echo "greenbone-feed-sync: $type"
-          run "$type"
+          if [ "$type" = nasl ]; then run_nasl; else run "$type"; fi
         done
         touch "$marker"
     - require:
