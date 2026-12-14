@@ -86,10 +86,24 @@ PW=$(openssl rand -base64 24); bao kv put -mount=homelab ntfy/greenbone password
    so not automated): `ssh greenbone`, then
    `sudo podman exec -u gvmd gvmd gvmd --user=admin --new-password="$(…value from OpenBao greenbone/admin…)"`
    (single-quote it if it contains `$`). The same password is what `notify` logs in with.
+   **Then `systemctl restart gvmd`** — until then gvmd still accepts the old one (`admin`/`admin`)
+   next to the new. Check: log in to GSA with the old password, it must fail. Without the new
+   password `greenbone-notify` fails every 15 min with "Authentication failed".
 5. **ntfy**: apply jellyfin (ntfy gets the `greenbone` user), then greenbone (token file, notify
    timer). Phone: subscribe to `alerts-scan` (ntfy README).
 6. Make your first target + task in GSA and start it. A full /24 takes an hour or more at 6 GB
    RAM; watch `podman stats` and the node.
+
+## Gotchas
+
+- **Feed sync**: the `greenbone-feed-sync` tool's python wrapper grows to 5+ GB on the nasl feed
+  (OOM on this 6 GB VM; rsync itself needs ~10 MB), so `feed.sls` runs rsync directly for nasl. The
+  image entrypoint drops to the `gvm` user, which can't write the root-owned named volumes, so
+  the other types run the tool as root with `--entrypoint greenbone-feed-sync --user root --group root`.
+- A first sync, or a failed one, shows as `greenbone-feed-sync.service` failed; the marker
+  `/var/lib/greenbone-init/feed-synced` is only written by a complete run.
+- gvmd imports SCAP/CERT data for a while after the sync (`podman logs gvmd`); don't reboot the VM
+  in that time.
 
 ## Updating
 
