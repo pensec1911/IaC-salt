@@ -28,13 +28,16 @@ greenbone-feed-sync-script:
           -v cert_data_vol:/var/lib/gvm/cert-data \
           -v data_objects_vol:/var/lib/gvm/data-objects/gvmd"
         run() {
-          {{ podman.bin }} run --rm --userns host $vols \
-            {{ fi.image }}:{{ fi.tag }} greenbone-feed-sync --type "$1"
+          {{ podman.bin }} run --rm --userns host --user root $vols \
+            --entrypoint greenbone-feed-sync \
+            {{ fi.image }}:{{ fi.tag }} --user root --group root --type "$1"
         }
+        # root + own entrypoint: the image's entrypoint drops to the gvm user,
+        # which can't write the (root-owned) named volumes.
         # nasl: rsync itself, same flags as the tool. The tool's python wrapper
         # grows to 5+ GB (OOM on a 6 GB VM) while rsync needs ~10 MB.
         run_nasl() {
-          {{ podman.bin }} run --rm --userns host --user gvm $vols --entrypoint rsync \
+          {{ podman.bin }} run --rm --userns host --user root $vols --entrypoint rsync \
             {{ fi.image }}:{{ fi.tag }} \
             --links --times --omit-dir-times --recursive --partial -q --delete \
             --perms --chmod=Fugo+r,Fug+w,Dugo-s,Dugo+rx,Dug+w \
