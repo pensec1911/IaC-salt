@@ -104,6 +104,26 @@ Remove an entry once fixed (the fix lives in git history).
   until gateway/wazuh/docs are trimmed). Check: `grep -m1 -o -w avx2 /proc/cpuinfo`
   (nodes: i5-8500T).
 
+## Greenbone — first scans (set up 2026-12-14)
+
+Account `gvm-scan` (key only, no sudo) is on all 12 minions, SSH reachable from greenbone
+(.32, checked); the OpenBao key pair `greenbone/scan` exists. Not done yet, all in GSA
+(`https://greenbone.home.ilpaa.xyz`, login `admin`; details formulas/greenbone README, "Authenticated scans"):
+
+1. First check the stack: `/homelab-status`, GSA login, feed loaded (`podman logs gvmd`: SCAP/CERT
+   import finished; ospd-openvas "Finished loading VTs"). Admin password changed + gvmd restarted?
+2. Credential `gvm-scan` (Username + SSH Key; private key from `bao kv get -field=private_key -mount=homelab greenbone/scan`).
+3. Target A "linux-minions": .23–.31 + cloud-edge 10.99.0.1, port 22, credential `gvm-scan`.
+   Target B "infra": FRITZ!Box, Proxmox, TrueNAS (.10), OpenBao (.20), no credential.
+4. Task per target, *Full and fast*, no schedule at first (a /24 takes an hour or more; watch
+   `podman stats`). B: use *Base*/*Discovery* if a device misbehaves.
+5. First report A: package checks present = login works; else read the host's *SSH Login* result.
+6. Triage: overrides for false positives, then a weekly schedule outside 02:00–06:00 Berlin.
+   ntfy `alerts-scan` announces finished reports.
+7. Decide after the first report whether authenticated scans are worth keeping (overlap with
+   unattended-upgrades/PatchMon; container images are Trivy's job). If not: delete the OpenBao key
+   `greenbone/scan` and remove the `gvm-scan` accounts by hand.
+
 ## Smaller items
 
 - **Old images filled forgejo's disk** (2026-11-26, 100 %; netbox/patchmon postgres PANICked
