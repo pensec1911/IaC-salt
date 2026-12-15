@@ -12,7 +12,7 @@ Peer-to-peer — a device is trusted by its device ID, accepted by hand in the G
 - `syncthing.container`: container as 33:33 (www-data, mapped 1:1, read-only root). Ports 8384 (GUI),
   22000 tcp+udp (peers). Binds the NFS share `/mnt/syncthing` → `/data` (folder data) and the
   config dir. Waits for the mount (`RequiresMountsFor=`).
-- `syncthing.settings`: through `syncthing cli` in the running container: global discovery, relays,
+- `syncthing.settings`: through `syncthing cli` (wrapper `/opt/syncthing/cli`, reads the API key from config.xml) in the running container: global discovery, relays,
   NAT traversal, browser start and usage reporting **off**; GUI host check off (edge passes its
   own Host). `config.xml` itself stays Syncthing's — Salt never replaces it.
 
