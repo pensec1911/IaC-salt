@@ -25,6 +25,8 @@
    passwordsalt — needed to read the DB and encrypted app data), app-store
    apps and themes; the core in html/ is re-copied from the image. User
    files are on the NAS (documents/nextcloud, TrueNAS snapshots).
+   Syncthing (off, formulas/syncthing README): with it on, add
+   '/opt/syncthing/config' to paths and 'syncthing' to stop_containers.
    Paperless: its dump only while features.paperless is on (appended
    below); off, the last dump in /opt/paperless/dump stays in every
    snapshot.
@@ -118,7 +120,6 @@
             '/opt/paperless',
             '/opt/backrest/data',
             '/opt/backrest/config',
-            # '/opt/syncthing/config',   # Syncthing off (formulas/syncthing README)
         ],
         'excludes': [
             '/opt/paperless/postgres',
@@ -127,7 +128,7 @@
             '/opt/paperless/data/log',
             '/opt/paperless/data/celerybeat-schedule*',
         ],
-        'stop_containers': ['backrest'],   # + 'syncthing' while it is on
+        'stop_containers': ['backrest'],
         'dumps': [
             {'container': 'nextcloud-postgres',
              'command': ['pg_dump', '-U', 'nextcloud', '-Fc', 'nextcloud'],
