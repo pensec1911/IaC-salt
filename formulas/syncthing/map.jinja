@@ -2,14 +2,14 @@
    phone profiles, the VM being the always-on peer. Peer-to-peer, so no
    server login — a device is trusted by its ID, accepted by hand in the GUI.
 
-   uid/gid: pinned service account from the shared users formula (pillar
-   users:accounts), mapped 1:1 into the container (keep_uids) — files in
-   config_dir and on the NAS share belong to it. 976 is free (media 970 …
-   paperless 979, headscale 977, caddy 978); it owns the NAS dataset
-   documents/syncthing.
+   uid/gid: 33:33 = Debian's www-data, the owner of the NAS dataset
+   documents/nextcloud that this formula shares (root_squash: nothing but
+   its owner can write there, and nothing can chown). Mapped 1:1 into the
+   container (keep_uids); no users-formula account, like nextcloud.
 
-   data_dir: the NFS share (nfs_mount, pillar nfs_mounts) bound at /data —
-   folders live below it, e.g. /data/vault. config_dir: local (config.xml,
+   data_dir: the NFS share (nfs_mount, pillar nfs_mounts: the same export as
+   nextcloud's, own mount so removing nextcloud doesn't unmount it) bound at
+   /data — folders live below it, e.g. /data/vault, beside nextcloud's data/. config_dir: local (config.xml,
    keys = the device ID, index DB), in the backup. A Syncthing index DB on
    NFS would be slow and fragile, hence only the folder data is on the NAS.
 
@@ -24,8 +24,8 @@
     'image': 'docker.io/syncthing/syncthing',
     'tag': '2.2.0',
     'container_name': 'syncthing',
-    'uid': 976,
-    'gid': 976,
+    'uid': 33,
+    'gid': 33,
     'gui_port': 8384,
     'sync_port': 22000,
     'base_dir': '/opt/syncthing',

@@ -8,8 +8,8 @@ Peer-to-peer — a device is trusted by its device ID, accepted by hand in the G
 ## What it manages
 
 - `syncthing.config`: `/opt/syncthing/{,config}` (config.xml, keys = the device ID, index DB;
-  owned by 976:976, 0700; in `pillar/backup.sls`).
-- `syncthing.container`: container as 976:976 (mapped 1:1, read-only root). Ports 8384 (GUI),
+  owned by 33:33, 0700; in `pillar/backup.sls`).
+- `syncthing.container`: container as 33:33 (www-data, mapped 1:1, read-only root). Ports 8384 (GUI),
   22000 tcp+udp (peers). Binds the NFS share `/mnt/syncthing` → `/data` (folder data) and the
   config dir. Waits for the mount (`RequiresMountsFor=`).
 - `syncthing.settings`: through `syncthing cli` in the running container: global discovery, relays,
@@ -21,9 +21,10 @@ Local (LAN) discovery stays on. Peers outside the LAN (phone on the tailnet) dia
 
 ## Manual steps (not Salt)
 
-1. **TrueNAS**: dataset `documents/syncthing`, NFS export for host .26 only, owner 976:976, mode
-   751 (same as `documents/nextcloud`, formulas/nextcloud README "NAS"). Without it
-   `nfs-mount-syncthing` fails.
+1. **TrueNAS**: nothing new — the formula mounts the existing export of `documents/nextcloud`
+   (.26 only, owner 33:33, mode 751) a second time at `/mnt/syncthing`; the vault lives in
+   `vault/` beside Nextcloud's `data/` and is covered by the same TrueNAS snapshots. The
+   dataset must stay when Nextcloud is switched off.
 2. **Tofu** (IaC-opentofu `firewall.tf`, docs): 8384/tcp from edge + monitoring, 22000 tcp+udp
    from the LAN. Tailnet: `admin_access` in `pillar/headscale.sls` has 22000 for .26.
 3. **Pair devices**: GUI → *Add Remote Device* with the laptop's ID and each phone profile's ID

@@ -17,4 +17,3 @@ syncthing-config-dir:
     - mode: '0700'
     - require:
       - file: syncthing-base-dir
-      - user: user-syncthing

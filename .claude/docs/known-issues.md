@@ -126,11 +126,12 @@ Account `gvm-scan` (key only, no sudo) is on all 12 minions, SSH reachable from 
 
 ## Syncthing — before first apply (built 2026-12-15)
 
-`formulas/syncthing` on docs is in the tree; not applied until: TrueNAS dataset
-`documents/syncthing` + export for .26 (owner 976:976, mode 751), Tofu `firewall.tf` (docs:
+`formulas/syncthing` on docs is in the tree; not applied until: Tofu `firewall.tf` (docs:
 8384 for edge + monitoring, 22000 tcp+udp for the LAN) and the RAM change (docs 3 GB, greenbone
-9 GB). Then pairing laptop/phones and the `vault` folder: formulas/syncthing README. Nextcloud
-stays on until the vault has synced cleanly for a week or two; then comment it out (not delete).
+9 GB) are applied. Runs as 33:33 on the existing `documents/nextcloud` export (second mount
+`/mnt/syncthing`, folder `vault/`) — no new NAS dataset. Then pairing laptop/phones and the
+`vault` folder: formulas/syncthing README. Nextcloud stays on until the vault has synced cleanly
+for a week or two; then comment it out (not delete) — keep the dataset.
 
 ## Smaller items
 

@@ -35,5 +35,4 @@ include:
 {%- do spec.update(syncthing.podman) %}
 {{ container('syncthing-container', spec,
              require=[{'file': 'syncthing-config-dir'},
-                      {'user': 'user-syncthing'},
                       {'mount': 'nfs-mount-' ~ syncthing.nfs_mount}]) }}
