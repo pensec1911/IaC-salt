@@ -11,7 +11,7 @@ Three Proxmox nodes, no shared storage: `pve01` **32 GB** RAM (upgraded 2026-11-
 its `tests/fleet.tftest.hcl` blocks more VM RAM on a node than it has (unmanaged VMs from
 `netbox.tf` included).
 
-Allocated today (2026-12-14): pve01 28.5 GB (homepage 1, gateway 1, edge 4, openbao 2, wazuh 8, docs 6, greenbone 6 — Nextcloud; Paperless switched off; **1.5 GB left under the 30 GB limit** — the next VM goes elsewhere or something resizes), pve02 12 GB (jellyfin, monitoring, salt-master 4 each),
+Allocated after the Syncthing/RAM PR (2026-12-15, IaC-opentofu `feat/syncthing-fw-ram`): pve01 28.5 GB (homepage 1, gateway 1, edge 4, openbao 2, wazuh 8, docs 3, greenbone 9 — docs rebalanced to greenbone: 7-day peaks docs 1.2 GB, greenbone 4.7 GB; Nextcloud + Syncthing, Paperless switched off; **1.5 GB left under the 30 GB limit** — the next VM goes elsewhere or something resizes), pve02 12 GB (jellyfin, monitoring, salt-master 4 each),
 pve03 10 GB (forgejo 6, arrstack 4). Room for a new VM now: pve03 (4 GB) and pve02 (2 GB); pve01 is full.
 Allocation and placement are Tofu's (`IaC-opentofu/vms/<name>/main.tf`); NetBox mirrors them.
 
