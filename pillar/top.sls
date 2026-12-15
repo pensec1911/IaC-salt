@@ -83,6 +83,7 @@ base:
     - paperless
 {%- endif %}
     - nextcloud
+    - syncthing
     - backrest
 
   'greenbone':

@@ -115,7 +115,7 @@ homepage:
           description: JWT, certs, hashes, regex, cron, subnets
 {%- endif %}
 
-    # Documents (docs VM): Nextcloud; Paperless while features.paperless.
+    # Documents (docs VM): Nextcloud, Syncthing; Paperless while features.paperless.
     - name: Documents
       items:
         - name: Nextcloud
@@ -124,6 +124,10 @@ homepage:
           siteMonitor: {{ urls['cloud'] }}/status.php
           icon: nextcloud.png
           description: Files, calendar, contacts, notes
+        - name: Syncthing
+          href: {{ urls['sync'] }}
+          icon: syncthing.png
+          description: Obsidian vault sync (laptop, phones)
 {%- if features.paperless %}
         - name: Paperless
           href: {{ urls['docs'] }}

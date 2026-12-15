@@ -118,6 +118,7 @@
             '/opt/paperless',
             '/opt/backrest/data',
             '/opt/backrest/config',
+            '/opt/syncthing/config',
         ],
         'excludes': [
             '/opt/paperless/postgres',
@@ -126,7 +127,7 @@
             '/opt/paperless/data/log',
             '/opt/paperless/data/celerybeat-schedule*',
         ],
-        'stop_containers': ['backrest'],
+        'stop_containers': ['backrest', 'syncthing'],
         'dumps': [
             {'container': 'nextcloud-postgres',
              'command': ['pg_dump', '-U', 'nextcloud', '-Fc', 'nextcloud'],
