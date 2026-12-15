@@ -192,8 +192,7 @@ base:
     - authentik
     - backup
 
-  # Nextcloud (+ Paperless-ngx, switched off for now) and Syncthing (Obsidian
-  # vault), data on the NAS.
+  # Nextcloud (+ Paperless-ngx and Syncthing, switched off for now), data on the NAS.
   'docs':
     - users
     - ntp
@@ -217,7 +216,9 @@ base:
     - paperless.disabled
 {%- endif %}
     - nextcloud
-    - syncthing
+    # Syncthing switched off 2026-12-15 (Nextcloud only; see syncthing.disabled).
+    # - syncthing
+    - syncthing.disabled
     - backrest
     - backup
 

@@ -124,14 +124,13 @@ Account `gvm-scan` (key only, no sudo) is on all 12 minions, SSH reachable from 
    unattended-upgrades/PatchMon; container images are Trivy's job). If not: delete the OpenBao key
    `greenbone/scan` and remove the `gvm-scan` accounts by hand.
 
-## Syncthing — before first apply (built 2026-12-15)
+## Syncthing — switched off (built 2026-12-15)
 
-`formulas/syncthing` on docs is in the tree; not applied until: Tofu `firewall.tf` (docs:
-8384 for edge + monitoring, 22000 tcp+udp for the LAN) and the RAM change (docs 3 GB, greenbone
-9 GB) are applied. Runs as 33:33 on the existing `documents/nextcloud` export (second mount
-`/mnt/syncthing`, folder `vault/`) — no new NAS dataset. Then pairing laptop/phones and the
-`vault` folder: formulas/syncthing README. Nextcloud stays on until the vault has synced cleanly
-for a week or two; then comment it out (not delete) — keep the dataset.
+`formulas/syncthing` (docs) is built and was applied once, then switched off the same day
+(`syncthing.disabled`): docs runs Nextcloud alone on 3 GB (greenbone got the other 3 GB). If
+Nextcloud has problems on 3 GB, Syncthing replaces it for the Obsidian vault — formulas/syncthing
+README "Disabled" has the way back. The NAS export is shared with Nextcloud (`/mnt/syncthing`
+mount, folder `vault/`), no extra dataset.
 
 ## Smaller items
 

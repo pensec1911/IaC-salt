@@ -1,5 +1,8 @@
 # syncthing formula
 
+> **Switched off since 2026-12-15** — Nextcloud stays the only sync service on docs for now; if
+> Nextcloud runs badly on its 3 GB, Syncthing comes back instead. See "Disabled" below.
+
 Runs [Syncthing](https://syncthing.net) (`docker.io/syncthing/syncthing`) as a Podman container
 (Quadlet unit via `formulas/podman`) on docs (`https://sync.home.ilpaa.xyz`, forward auth). It is
 the always-on peer for the Obsidian vault: laptop and every phone profile sync a folder with it.
@@ -45,3 +48,15 @@ if the index DB goes: it is rebuilt from the folders.
 
 Bump `tag` in `map.jinja` (Renovate does it). Check the release notes for config migrations —
 v2 changed the index DB to SQLite.
+
+## Disabled
+
+`salt/top.sls` lists `syncthing.disabled` instead of `syncthing` on docs, `pillar/top.sls` has
+`syncthing` commented out. `syncthing.disabled` stops the container and removes its Quadlet
+units; `/opt/syncthing` (device ID, keys) and the NFS share content stay. The route `sync`,
+the homepage item, the backup path/`stop_containers` entry and the Headscale port 22000 are
+commented out in their pillars, the three Syncthing rules in IaC-opentofu `firewall.tf` too.
+
+Back on: swap the two lines in `salt/top.sls` and `pillar/top.sls`, uncomment the route,
+homepage item, backup entries, Headscale port and the firewall rules, then apply tofu first,
+then `/deploy docs` + edge + homepage.

@@ -83,7 +83,7 @@ base:
     - paperless
 {%- endif %}
     - nextcloud
-    - syncthing
+    # - syncthing   # switched off 2026-12-15, see salt/top.sls
     - backrest
 
   'greenbone':

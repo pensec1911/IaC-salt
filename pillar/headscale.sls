@@ -9,6 +9,7 @@
    the clients that use IPs (Tofu: Proxmox API, OpenBao, tofu-state,
    NetBox API; Prometheus/Alertmanager API for /homelab-status). Everything else is denied — also at home, since the laptop
    routes the LAN through the tailnet. Confirmed by the user 2026-11-26. #}
+{#- docs: with Syncthing on (formulas/syncthing README) '22,22000'. #}
 {%- set admin_access = [
     (edge.ip,          '80,443'),
     ('192.168.178.22', '22'),
@@ -20,7 +21,7 @@
     ('192.168.178.29', '22,2222,5432,8000'),
     ('192.168.178.30', '22'),
     ('192.168.178.31', '22'),
-    ('192.168.178.26', '22,22000'),
+    ('192.168.178.26', '22'),
     ('192.168.178.11', '22,8006'),
     ('192.168.178.12', '22,8006'),
     ('192.168.178.13', '22,8006'),
