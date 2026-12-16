@@ -46,6 +46,24 @@ Tighten per container through `greenbone:lookup:podman:<name>` once it runs.
 Not managed by Salt. In GSA: Configuration → Targets/Credentials, Scans → Tasks (+ schedule).
 Keep scheduled scans out of 02:00–06:00 Berlin (backups, restore test, reboots; capacity.md rule 4).
 
+Current setup (set up in GSA 2026-12-16; all times Berlin, all outside the 02:00–06:00 window):
+
+| Task | Config | Target | Schedule |
+|---|---|---|---|
+| `hosts-daily` | Host Discovery | `lan-hosts` | daily 20:00 |
+| `services-monthly` | Discovery | `lan-all-ports` | 1st Saturday, 08:00 |
+| `vuln-unauth-monthly` | Full and fast | `lan-all-ports` | 2nd Saturday, 08:00 |
+| `vuln-auth-weekly` | Full and fast | `linux-minions` | Sundays, 08:00 |
+
+Targets: `lan-hosts` = 192.168.178.0/24, IANA TCP ports; `lan-all-ports` = same range, all 65535 TCP +
+Nmap top 100 UDP; `linux-minions` = .22–.32, IANA TCP, SSH credential `ssh-key` (login `gvm-scan`).
+Excluded: **.21 (LG TV)** everywhere — it accepts connections but never answers, so web NVTs run
+into their 320–1200 s timeouts and the scan sat at 97 % for hours; **.1 (FRITZ!Box)** from `lan-all-ports`
+(router/DHCP/NTP for every minion, too risky for a full scan). A target can only be edited while no task
+with reports uses it; otherwise clone it. No CVE-only config exists in CE (use the CVE filter on
+`vuln-auth-weekly`); compliance policies (PCI/ISO) are in the paid feed, none built yet. The
+`openvasd` log warns hourly "Bad signature … sha256sums.asc" — harmless for scans.
+
 ### Authenticated scans (Linux minions)
 
 `pillar/GLOBAL.sls` adds the account `gvm-scan` on **every** minion once OpenBao holds
