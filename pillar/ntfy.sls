@@ -14,11 +14,6 @@ users:
    only once its token is in OpenBao, so ntfy keeps working before that. #}
 {%- set hc_token = salt['sdb.get']('sdb://osvault/homelab/data/ntfy/healthchecks?token') or '' %}
 {%- set hc_publisher = hc_token is string and hc_token.startswith('tk_') %}
-{#- Greenbone (formulas/greenbone, own VM) publishes scan summaries to
-   alerts-scan with its own user, write-only on that topic — listed only once
-   its token is in OpenBao (ntfy/greenbone: password_hash, token). #}
-{%- set gb_token = salt['sdb.get']('sdb://osvault/homelab/data/ntfy/greenbone?token') or '' %}
-{%- set gb_publisher = gb_token is string and gb_token.startswith('tk_') %}
 # Push notifications for Alertmanager (pillar/alertmanager.sls), LAN only.
 # Topics alerts-critical / alerts-warning; the alertmanager user may only
 # publish to alerts-*, everyone else is denied. Phone: ntfy app, server
@@ -39,12 +34,5 @@ ntfy:
         topics:
           - alerts-critical
 {%- endif %}
-{%- if gb_publisher %}
-      - user: greenbone
-        password_hash: {{ salt['sdb.get']('sdb://osvault/homelab/data/ntfy/greenbone?password_hash') | yaml_encode }}
-        token: {{ gb_token | yaml_encode }}
-        topics:
-          - alerts-scan
-{%- endif %}
-{%- if not hc_publisher and not gb_publisher %} []
+{%- if not hc_publisher %} []
 {%- endif %}

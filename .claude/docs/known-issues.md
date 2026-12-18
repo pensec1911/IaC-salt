@@ -104,30 +104,26 @@ Remove an entry once fixed (the fix lives in git history).
   until gateway/wazuh/docs are trimmed). Check: `grep -m1 -o -w avx2 /proc/cpuinfo`
   (nodes: i5-8500T).
 
-## Greenbone — first scans (set up 2026-12-14)
+## Greenbone — removed (2026-12-18)
 
-Account `gvm-scan` (key only, no sudo) is on all 12 minions, SSH reachable from greenbone
-(.32, checked); the OpenBao key pair `greenbone/scan` exists. Not done yet, all in GSA
-(`https://greenbone.home.ilpaa.xyz`, login `admin`; details formulas/greenbone README, "Authenticated scans"):
+The VM was never used for a scan: no credential, target or task was ever set up in GSA. Its
+Postgres held the NVD/CERT feed twice (`scap` + `scap2`, ~54 GB) and filled the 80 GB root
+(87 %, `DiskAlmostFull` pings on ntfy; the disk guard can't help, it's data). CVEs in installed
+packages are Wazuh's job; Salt side removed (top files, pillar, route, homepage, backup, ntfy
+user, `gvm-scan` account). `formulas/greenbone` stays as is for a later comeback (README
+"Removed"). By hand, still open:
 
-1. First check the stack: `/homelab-status`, GSA login, feed loaded (`podman logs gvmd`: SCAP/CERT
-   import finished; ospd-openvas "Finished loading VTs"). Admin password changed + gvmd restarted?
-2. Credential `gvm-scan` (Username + SSH Key; private key from `bao kv get -field=private_key -mount=homelab greenbone/scan`).
-3. Target A "linux-minions": .23–.31 + cloud-edge 10.99.0.1, port 22, credential `gvm-scan`.
-   Target B "infra": FRITZ!Box, Proxmox, TrueNAS (.10), OpenBao (.20), no credential.
-4. Task per target, *Full and fast*, no schedule at first (a /24 takes an hour or more; watch
-   `podman stats`). B: use *Base*/*Discovery* if a device misbehaves.
-5. First report A: package checks present = login works; else read the host's *SSH Login* result.
-6. Triage: overrides for false positives, then a weekly schedule outside 02:00–06:00 Berlin.
-   ntfy `alerts-scan` announces finished reports.
-7. Decide after the first report whether authenticated scans are worth keeping (overlap with
-   unattended-upgrades/PatchMon; container images are Trivy's job). If not: delete the OpenBao key
-   `greenbone/scan` and remove the `gvm-scan` accounts by hand.
+- In IaC-opentofu: remove `vms/greenbone`, its `vms.tf` entry and `firewall.tf` rules; `tofu apply`.
+- Salt master: `salt-key -d greenbone`; the host's NetBox entry, PatchMon host and Healthchecks
+  checks (`greenbone-*`) by hand.
+- `gvm-scan` accounts on the other minions: `salt '*' user.delete gvm-scan remove=True`.
+- OpenBao: delete `greenbone/scan`, `greenbone/admin`, `ntfy/greenbone`; ntfy topic `alerts-scan`
+  and its user (ntfy re-renders without it on the next apply; unsubscribe the phone).
 
 ## Syncthing — switched off (built 2026-12-15)
 
 `formulas/syncthing` (docs) is built and was applied once, then switched off the same day
-(`syncthing.disabled`): docs runs Nextcloud alone on 3 GB (greenbone got the other 3 GB). If
+(`syncthing.disabled`): docs runs Nextcloud alone on 3 GB. If
 Nextcloud has problems on 3 GB, Syncthing replaces it for the Obsidian vault — formulas/syncthing
 README "Disabled" has the way back. The NAS export is shared with Nextcloud (`/mnt/syncthing`
 mount, folder `vault/`), no extra dataset.
