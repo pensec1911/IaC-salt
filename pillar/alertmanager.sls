@@ -59,6 +59,27 @@ alertmanager:
           group_interval: 10m
           repeat_interval: 24h
 {%- endif %}
+    # FRITZ!Box down = internet and the WireGuard tunnel (gateway, cloud-edge)
+    # down with it: one message about the box instead of five about its
+    # consequences. Only while the box alert fires.
+    inhibit_rules:
+      - source_matchers:
+          - alertname=~"FritzboxUnreachable|ProbeFailed"
+          - instance=~"fritzbox|FRITZ!Box"
+        target_matchers:
+          - alertname="ProbeFailed"
+          - instance="headscale"
+      - source_matchers:
+          - alertname=~"FritzboxUnreachable|ProbeFailed"
+          - instance=~"fritzbox|FRITZ!Box"
+        target_matchers:
+          - alertname="TargetDown"
+          - instance=~"gateway|cloud-edge"
+      - source_matchers:
+          - alertname="FritzboxUnreachable"
+        target_matchers:
+          - alertname="ProbeFailed"
+          - instance="FRITZ!Box"
     receivers:
       - name: "null"
       - name: salt-api
@@ -100,7 +121,8 @@ alertmanager:
       - name: ntfy-{{ severity }}
         webhook_configs:
           - url: {{ (ntfy_url ~ '/alerts-' ~ severity ~ '?template=alertmanager&priority=' ~ priority) | yaml_encode }}
-            send_resolved: true
+            # Warnings: no "resolved" push — a flapping probe sent two per flap.
+            send_resolved: {{ 'true' if severity == 'critical' else 'false' }}
             http_config:
               authorization:
                 type: Bearer

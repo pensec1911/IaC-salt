@@ -11,24 +11,37 @@ quadlet_dir="$1"
 keep_dir="$2"    # one image ref per line, for images started outside Quadlet
 dry_run=${3:-}   # --dry-run: only list
 
-declare -A keep_ref keep_id
+declare -A keep_ref keep_id keep_dig
+# Digest-pinned refs (repo[:tag]@sha256:...) are listed by podman as
+# repo:<none> plus a Digest column, so they never match by name: keep them
+# by "repo@digest" as well.
+add_ref() {
+    keep_ref["$1"]=1
+    case "$1" in
+        *@*)
+            local repo=${1%%@*}
+            [[ ${repo##*/} == *:* ]] && repo=${repo%:*}
+            keep_dig["$repo@${1#*@}"]=1 ;;
+    esac
+}
 for f in "$quadlet_dir"/*.container; do
     [ -e "$f" ] || continue
     ref=$(sed -n 's/^Image=//p' "$f" | tail -1)
-    [ -n "$ref" ] && keep_ref["$ref"]=1
+    [ -n "$ref" ] && add_ref "$ref"
 done
 for f in "$keep_dir"/*; do
     [ -f "$f" ] || continue
-    while read -r ref; do [ -n "$ref" ] && keep_ref["$ref"]=1; done < "$f"
+    while read -r ref; do [ -n "$ref" ] && add_ref "$ref"; done < "$f"
 done
 while read -r id; do
     [ -n "$id" ] && keep_id["${id#sha256:}"]=1
 done < <(podman ps -a --no-trunc --format '{{.ImageID}}')
 
 removed=0 kept=0
-while read -r id ref; do
+while read -r id ref dig; do
     id=${id#sha256:}
-    if [ -n "${keep_ref[$ref]:-}" ] || [ -n "${keep_id[$id]:-}" ]; then
+    if [ -n "${keep_ref[$ref]:-}" ] || [ -n "${keep_id[$id]:-}" ] \
+        || [ -n "${keep_dig[${ref%:*}@$dig]:-}" ]; then
         kept=$((kept + 1)); continue
     fi
     # By name: only drops this tag if the image has another one we keep.
@@ -40,6 +53,6 @@ while read -r id ref; do
     else
         echo "could not remove $ref ($id)" >&2
     fi
-done < <(podman images --no-trunc --format '{{.ID}} {{.Repository}}:{{.Tag}}')
+done < <(podman images --no-trunc --format '{{.ID}} {{.Repository}}:{{.Tag}} {{.Digest}}')
 {% endraw %}
 echo "podman-prune: removed $removed, kept $kept image(s)"
