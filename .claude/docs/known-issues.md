@@ -97,19 +97,9 @@ Remove an entry once fixed (the fix lives in git history).
 
 ## Greenbone — removed (2026-12-18)
 
-The VM was never used for a scan: no credential, target or task was ever set up in GSA. Its
-Postgres held the NVD/CERT feed twice (`scap` + `scap2`, ~54 GB) and filled the 80 GB root
-(87 %, `DiskAlmostFull` pings on ntfy; the disk guard can't help, it's data). CVEs in installed
-packages are Wazuh's job; Salt side removed (top files, pillar, route, homepage, backup, ntfy
-user, `gvm-scan` account). `formulas/greenbone` stays as is for a later comeback (README
-"Removed"). By hand, still open:
-
-- In IaC-opentofu: remove `vms/greenbone`, its `vms.tf` entry and `firewall.tf` rules; `tofu apply`.
-- Salt master: `salt-key -d greenbone`; the host's NetBox entry, PatchMon host and Healthchecks
-  checks (`greenbone-*`) by hand.
-- `gvm-scan` accounts on the other minions: `salt '*' user.delete gvm-scan remove=True`.
-- OpenBao: delete `greenbone/scan`, `greenbone/admin`, `ntfy/greenbone`; ntfy topic `alerts-scan`
-  and its user (ntfy re-renders without it on the next apply; unsubscribe the phone).
+VM and Salt state are gone: it never ran a scan and its Postgres feed data (~54 GB) filled the
+80 GB root; Wazuh covers package CVEs. `formulas/greenbone` stays for a comeback (README
+"Removed"; IaC-opentofu README "greenbone" has the VM sizing).
 
 ## Syncthing — switched off (built 2026-12-15)
 
