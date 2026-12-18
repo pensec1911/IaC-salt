@@ -95,10 +95,6 @@ homepage:
           icon: wazuh.png
           description: SIEM / XDR
 {%- endif %}
-        - name: Greenbone
-          href: {{ urls['greenbone'] }}
-          icon: greenbone.png
-          description: Vulnerability scanner (OpenVAS)
 
 {%- if features.toolbox %}
 
@@ -143,7 +139,7 @@ homepage:
         - name: pve01
           href: {{ urls['pve01'] }}
           icon: proxmox.png
-          description: homepage, gateway, edge, wazuh, openbao, docs, greenbone (32 GB)
+          description: homepage, gateway, edge, wazuh, openbao, docs (23 GB)
         - name: pve02
           href: {{ urls['pve02'] }}
           icon: proxmox.png

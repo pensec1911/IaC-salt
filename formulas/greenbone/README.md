@@ -5,6 +5,12 @@ OpenVAS scanner, gvmd and the GSA web UI — on its own VM `greenbone` (.32, pve
 80 GB). Containers are Quadlet units via `formulas/podman`; layout from upstream's `compose.yaml`.
 Salt installs and feeds the stack; **scans are set up and run by hand in GSA** (targets, tasks,
 schedules, credentials). Finished reports of any task are announced on ntfy topic `alerts-scan`.
+> **Removed 2026-12-18** — applied to no minion, VM gone (it never ran a scan; its Postgres held
+> ~54 GB of duplicated feed data on an 80 GB disk). Way back: a VM with ≥ 120 GB root and 8 GB, a
+> `greenbone` entry in both top files, `pillar/greenbone.sls` from `pillar.example.sls`, route,
+> homepage item, backup entry, ntfy publisher — the pillar/backup pieces are in git history before
+> this commit.
+
 Depends on `podman`; no `users` account (see "Containers").
 
 ## What it manages

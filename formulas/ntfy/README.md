@@ -30,10 +30,9 @@ syncs them into `auth.db` on every start and deletes provisioned entries no long
 | `admin` | admin | everything | phone app / web app login |
 | `alertmanager` | user | write-only on `alerts-*` | Alertmanager, via its token (`Authorization: Bearer`) |
 | `healthchecks` | user | write-only on `alerts-critical` | Healthchecks' ntfy integration (`formulas/healthchecks`), via its token; only declared once `ntfy/healthchecks` resolves (`extra_publishers`) |
-| `greenbone` | user | write-only on `alerts-scan` | Greenbone's scan summaries (`formulas/greenbone`), via its token; only declared once `ntfy/greenbone` resolves |
 
 Topics: `alerts-critical`, `alerts-warning` (Alertmanager routes by `severity`, see
-`pillar/alertmanager.sls`), `alerts-scan` (Greenbone only — not Alertmanager, a scan finding isn't an outage). New publishers: another `extra_publishers` entry (user, bcrypt hash,
+`pillar/alertmanager.sls`), `alerts-scan` (was Greenbone's, unused since its removal 2026-12-18). New publishers: another `extra_publishers` entry (user, bcrypt hash,
 token, topics) in `pillar/ntfy.sls` — never share the Alertmanager token.
 
 ## OpenBao

@@ -33,7 +33,6 @@ The `/salt-secrets` skill enforces this when editing pillar.
 | `gluetun/proton` | `private_key` | `pillar/arrstack.sls` (active VPN) |
 | `gluetun/mullvad` | `private_key` | unused, kept as fallback |
 | `slskd/credentials` | `soulseek_username`, `soulseek_password`, `web_username`, `web_password` | `pillar/arrstack.sls` (only read while `features.slskd`) |
-| `greenbone/scan` | `public_key`, `private_key` (SSH, ed25519) | `pillar/GLOBAL.sls` reads `public_key` (account `gvm-scan` on every minion); `private_key` is pasted into the GSA credential by hand |
 | `grafana/admin` | `password` | `pillar/grafana.sls` |
 | `wazuh/indexer-admin` | `password` | `pillar/wazuh.sls` — indexer `admin` (Filebeat, manager, dashboard login) |
 | `wazuh/api` | `wui_password` | `pillar/wazuh.sls` — server API user `wazuh-wui` (dashboard → API) |

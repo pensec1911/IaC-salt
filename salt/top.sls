@@ -222,27 +222,6 @@ base:
     - backrest
     - backup
 
-  # Greenbone Community Edition: weekly LAN vulnerability scan (own VM, 6 GB).
-  'greenbone':
-    - users
-    - ntp
-    - journald
-    - hosts
-{%- if wazuh %}
-    - wazuh-agent
-{%- endif %}
-    - node-exporter
-    - unattended-upgrades
-    - patchmon-agent
-    - healthchecks-ping
-    - salt-minion
-    - nfs-mount
-    - podman
-    - cadvisor
-    - alloy
-    - greenbone
-    - backup
-
   # OCI A1 (arm64), Headscale. Erreicht das LAN nur durch den WireGuard-Tunnel
   # ueber gateway (Freigaben dort); Mine/Scrapes ueber wg0 (pillar/cloud-edge.sls).
   'cloud-edge':
