@@ -61,6 +61,23 @@ greenbone-image-{{ key }}:
       - sls: podman
 {%- endfor %}
 
+{#- The one-shot and tool images run via `podman run --rm`, no Quadlet names
+   them, and they are digest-pinned (listed as repo:<none>): without this the
+   prune removes them after every apply and the pull states above fetch them
+   again — permanent SaltDrift plus a disk/memory churn. #}
+greenbone-prune-keep:
+  file.managed:
+    - name: /etc/containers/prune-keep.d/greenbone
+    - contents: |
+{%- for key, img in greenbone.images | dictsort %}
+        {{ img.image }}:{{ img.tag }}
+{%- endfor %}
+    - user: root
+    - group: root
+    - mode: '0644'
+    - require:
+      - file: podman-prune-keep-dir
+
 {#- Order matters: gpg-data, configure-openvas and gvm-config prepare volumes
    the long-running containers read; the Postgres migrator must see the data
    volume with Postgres stopped (a bump stops gvmd + pg-gvm first). #}
