@@ -20,6 +20,9 @@ module.exports = {
 	matchMode: {{ arrstack.cross_seed.match_mode | tojson }},
 	rssCadence: {{ arrstack.cross_seed.rss_cadence | tojson }},
 	searchCadence: {{ arrstack.cross_seed.search_cadence | tojson }},
+	// Required for searching; excludeOlder must be 2-5x excludeRecentSearch.
+	excludeOlder: {{ arrstack.cross_seed.exclude_older | tojson }},
+	excludeRecentSearch: {{ arrstack.cross_seed.exclude_recent_search | tojson }},
 	// Only the daemon's own API, inside gluetun's namespace; not published.
 	host: "127.0.0.1",
 	port: {{ arrstack.cross_seed.api_port }},
