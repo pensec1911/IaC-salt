@@ -25,10 +25,17 @@
    via pillar/arrstack.sls), its gluetun port, edge route, homepage tile and
    backup stop. Off 2026-12-11 (not used). Off: container stopped, unit
    removed, /opt/arrstack/slskd kept (formulas/arrstack/README.md "slskd
-   disabled"). #}
+   disabled").
+
+   cross_seed: cross-seed daemon in formulas/arrstack (arrstack:lookup:
+   cross_seed:enabled via pillar/arrstack.sls) — seeds finished torrents on a
+   second private tracker. Off until the Prowlarr API key is in OpenBao
+   (docs/secrets.md); the secret is only fetched while on. Off: container
+   stopped, unit removed, /opt/arrstack/cross-seed kept. #}
 {%- set features = {
     'wazuh': True,
     'paperless': False,
     'toolbox': False,
     'slskd': False,
+    'cross_seed': False,
 } %}

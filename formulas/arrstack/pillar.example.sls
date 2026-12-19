@@ -98,3 +98,15 @@ arrstack:
               add:
                 - trash_id: f8bf8eab4617f12dfdbd16303d8da245   # [Optional] Golden Rule HD
                 - trash_id: a3ac6af01d78e4f21fcb75f601ac96df   # [Unwanted] Unwanted Formats
+
+    # Off by default (features.cross_seed). Private trackers only; the
+    # Prowlarr API key lives in OpenBao (README "cross-seed").
+    cross_seed:
+      enabled: false
+      tag: "6.13.10"
+      indexers: [5, 6]           # Prowlarr indexer ids
+      # prowlarr_api_key: {{ salt['sdb.get']('sdb://osvault/homelab/data/prowlarr/api?api_key') | yaml_encode }}
+      link_dir: /media/torrents/cross-seed
+      match_mode: flexible       # strict | flexible | partial
+      rss_cadence: 30 minutes
+      search_cadence: 1 day

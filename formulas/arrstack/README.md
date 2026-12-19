@@ -117,6 +117,31 @@ Sonarr/Radarr still pick the releases — Recyclarr only maintains their setting
   the new profile (Sonarr/Radarr mass editor), and Seerr's default profile for Sonarr/Radarr
   (Settings → Services) set to it — Seerr requests otherwise keep using "Any".
 
+## cross-seed (off by default)
+
+Seeds a finished torrent a second time on another **private** tracker, from the same files
+(`cross-seed` daemon, `cross-seed.sls`). It lives in gluetun's namespace: qBittorrent
+(`127.0.0.1:8080`, the localhost login bypass — no password) and Prowlarr's Torznab feeds
+(`/<indexer id>/api`) are on localhost. A match is injected into qBittorrent as a new torrent
+(category `cross-seed-link`) over a **hardlink** in `/media/torrents/cross-seed` — same NFS
+dataset, so no extra space; the link dir is created as media (root is squashed). Nothing is
+published, no edge route, no homepage tile (daemon API on localhost only).
+
+Turn on (`features.cross_seed` in `pillar/features.jinja`, then `/deploy arrstack`):
+
+1. Check the trackers' rules: cross-seeding allowed? Only list those in `indexers`
+   (`pillar/arrstack.sls`, Prowlarr indexer ids) — never a public tracker.
+2. **Manual, once:** Prowlarr's API key into OpenBao `homelab/prowlarr/api`, key `api_key`
+   (value: `<ApiKey>` in `/opt/arrstack/prowlarr/config.xml`; `bao kv put`, see
+   `.claude/docs/secrets.md`). It is only read while the feature is on.
+3. Watch the first run: `journalctl -u cross-seed -f`. It searches new torrents over
+   `search_cadence` (default daily) and reads each tracker's RSS (`rss_cadence`); `excludeOlder`
+   etc. are cross-seed defaults. Trackers rate-limit — don't shorten the cadences.
+
+Off: container stopped, units removed, `/opt/arrstack/cross-seed` (config, SQLite cache,
+logs) kept and backed up (`pillar/backup.sls`). The links stay where they are; torrents already
+injected keep seeding in qBittorrent.
+
 ## slskd disabled
 
 > **Off since 2026-12-11** (not used).

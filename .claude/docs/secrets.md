@@ -33,6 +33,7 @@ The `/salt-secrets` skill enforces this when editing pillar.
 | `gluetun/proton` | `private_key` | `pillar/arrstack.sls` (active VPN) |
 | `gluetun/mullvad` | `private_key` | unused, kept as fallback |
 | `slskd/credentials` | `soulseek_username`, `soulseek_password`, `web_username`, `web_password` | `pillar/arrstack.sls` (only read while `features.slskd`) |
+| `prowlarr/api` | `api_key` | `pillar/arrstack.sls` (only read while `features.cross_seed`) — Prowlarr's own API key (`<ApiKey>` in `/opt/arrstack/prowlarr/config.xml`), for cross-seed's Torznab URLs |
 | `grafana/admin` | `password` | `pillar/grafana.sls` |
 | `wazuh/indexer-admin` | `password` | `pillar/wazuh.sls` — indexer `admin` (Filebeat, manager, dashboard login) |
 | `wazuh/api` | `wui_password` | `pillar/wazuh.sls` — server API user `wazuh-wui` (dashboard → API) |

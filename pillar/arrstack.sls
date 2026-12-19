@@ -44,3 +44,15 @@ arrstack:
       web_username: {{ salt['sdb.get']('sdb://osvault/homelab/data/slskd/credentials?web_username') | yaml_encode }}
       web_password: {{ salt['sdb.get']('sdb://osvault/homelab/data/slskd/credentials?web_password') | yaml_encode }}
 {%- endif %}
+
+    # features.cross_seed (pillar/features.jinja); off = container stopped,
+    # unit removed, data kept. The Prowlarr API key is only fetched while on
+    # (OpenBao step: .claude/docs/secrets.md). indexers = Prowlarr indexer
+    # ids of the private trackers that allow cross-seeding (6 DreadVault,
+    # 5 DigitalCore) — never a public tracker.
+    cross_seed:
+      enabled: {{ features.cross_seed }}
+{%- if features.cross_seed %}
+      indexers: [5, 6]
+      prowlarr_api_key: {{ salt['sdb.get']('sdb://osvault/homelab/data/prowlarr/api?api_key') | yaml_encode }}
+{%- endif %}

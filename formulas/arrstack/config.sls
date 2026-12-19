@@ -19,7 +19,7 @@ arrstack-gluetun-data-dir:
     - require:
       - file: arrstack-gluetun-config-dir
 
-{%- for name in ['qbittorrent', 'sonarr', 'radarr', 'prowlarr', 'bazarr', 'slskd', 'recyclarr'] %}
+{%- for name in ['qbittorrent', 'sonarr', 'radarr', 'prowlarr', 'bazarr', 'slskd', 'recyclarr', 'cross-seed'] %}
 
 arrstack-{{ name }}-config-dir:
   file.directory:
