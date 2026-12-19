@@ -39,7 +39,7 @@
             '/opt/arrstack/recyclarr/resources',
             '/opt/seerr/config/logs',
         ],
-        'stop_containers': ['sonarr', 'radarr', 'prowlarr', 'bazarr', 'qbittorrent', 'seerr'] + (['slskd'] if features.slskd else []),
+        'stop_containers': ['sonarr', 'radarr', 'prowlarr', 'bazarr', 'qbittorrent', 'seerr'] + (['slskd'] if features.slskd else []) + (['cross-seed'] if features.cross_seed else []),
     },
     'forgejo': {
         'paths': ['/opt/forgejo', '/opt/netbox', '/opt/patchmon', '/opt/tofu-state'],

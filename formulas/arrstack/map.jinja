@@ -57,7 +57,18 @@
    config-templates enable (Golden Rule HD blocks x265 for HD — also the
    costlier codec to transcode without a GPU, see jellyfin). on_calendar:
    after the 03:00–06:00 enforce window and the 02:00 backup, which stops
-   sonarr/radarr. #}
+   sonarr/radarr.
+   cross_seed: finds the same release on another private tracker and seeds
+   it from the same files. Daemon in gluetun's namespace: qBittorrent
+   (127.0.0.1, "bypass authentication for clients on localhost" — no
+   password) and Prowlarr's Torznab feeds are on localhost. A match is
+   injected into qBittorrent through a hardlink in link_dir (same NFS
+   dataset as /media/torrents, so no extra space; created as media, root is
+   squashed). indexers: Prowlarr indexer ids (Prowlarr → Indexers, id in the
+   URL) of the trackers that allow cross-seeding — private ones only, never
+   a public tracker. Prowlarr's API key is the only secret (secret env
+   file, OpenBao); it is not part of config.js. enabled: False (default) =
+   container stopped, unit removed, /opt/arrstack/cross-seed kept. #}
 {%- set defaults = {
     'puid': 970,
     'pgid': 970,
@@ -172,6 +183,20 @@
                 },
             },
         },
+    },
+    'cross_seed': {
+        'enabled': False,
+        'image': 'ghcr.io/cross-seed/cross-seed',
+        'tag': '6.13.10',
+        'container_name': 'cross-seed',
+        'api_port': 2468,
+        'indexers': [],
+        'prowlarr_api_key': '',
+        'link_dir': '/media/torrents/cross-seed',
+        'match_mode': 'flexible',
+        'rss_cadence': '30 minutes',
+        'search_cadence': '1 day',
+        'podman': {},
     },
     'slskd': {
         'enabled': True,

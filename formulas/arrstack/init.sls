@@ -8,3 +8,4 @@ include:
   - arrstack.flaresolverr
   - arrstack.slskd
   - arrstack.recyclarr
+  - arrstack.cross-seed

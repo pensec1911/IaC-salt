@@ -1,0 +1,25 @@
+{#- Managed by Salt (arrstack.cross-seed). Options per cross-seed v6
+   (config.template.cjs). No secret in this file: the Prowlarr API key is
+   the env var PROWLARR_APIKEY (secret env file of the container). #}
+"use strict";
+const prowlarr = "http://127.0.0.1:{{ arrstack.prowlarr.port }}";
+const indexers = {{ arrstack.cross_seed.indexers | tojson }};
+
+module.exports = {
+	// Prowlarr Torznab feeds of the private trackers that allow cross-seeding.
+	torznab: indexers.map(
+		(id) => `${prowlarr}/${id}/api?apikey=${process.env.PROWLARR_APIKEY}`,
+	),
+	// qBittorrent in the same network namespace: localhost bypasses the login.
+	torrentClients: ["qbittorrent:http://127.0.0.1:{{ arrstack.qbittorrent.webui_port }}"],
+	useClientTorrents: true,
+	action: "inject",
+	linkDirs: [{{ arrstack.cross_seed.link_dir | tojson }}],
+	linkType: "hardlink",
+	matchMode: {{ arrstack.cross_seed.match_mode | tojson }},
+	rssCadence: {{ arrstack.cross_seed.rss_cadence | tojson }},
+	searchCadence: {{ arrstack.cross_seed.search_cadence | tojson }},
+	// Only the daemon's own API, inside gluetun's namespace; not published.
+	host: "127.0.0.1",
+	port: {{ arrstack.cross_seed.api_port }},
+};
