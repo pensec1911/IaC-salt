@@ -54,5 +54,6 @@ arrstack:
       enabled: {{ features.cross_seed }}
 {%- if features.cross_seed %}
       indexers: [5, 6]
+      action: inject   # save = only write .torrent files (formula default); inject = hardlink + add to qBittorrent
       prowlarr_api_key: {{ salt['sdb.get']('sdb://osvault/homelab/data/prowlarr/api?api_key') | yaml_encode }}
 {%- endif %}
