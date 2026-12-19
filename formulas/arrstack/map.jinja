@@ -68,7 +68,10 @@
    URL) of the trackers that allow cross-seeding — private ones only, never
    a public tracker. Prowlarr's API key is the only secret (secret env
    file, OpenBao); it is not part of config.js. enabled: False (default) =
-   container stopped, unit removed, /opt/arrstack/cross-seed kept. #}
+   container stopped, unit removed, /opt/arrstack/cross-seed kept.
+   exclude_older/exclude_recent_search: required by cross-seed as soon as it
+   searches (no defaults without them: invalid config, restart loop);
+   exclude_older must be 2-5x exclude_recent_search. #}
 {%- set defaults = {
     'puid': 970,
     'pgid': 970,
@@ -196,6 +199,8 @@
         'match_mode': 'flexible',
         'rss_cadence': '30 minutes',
         'search_cadence': '1 day',
+        'exclude_older': '2 weeks',
+        'exclude_recent_search': '3 days',
         'podman': {},
     },
     'slskd': {

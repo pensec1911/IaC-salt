@@ -110,3 +110,5 @@ arrstack:
       match_mode: flexible       # strict | flexible | partial
       rss_cadence: 30 minutes
       search_cadence: 1 day
+      exclude_older: 2 weeks     # 2-5x exclude_recent_search
+      exclude_recent_search: 3 days
