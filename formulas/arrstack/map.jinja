@@ -69,6 +69,10 @@
    a public tracker. Prowlarr's API key is the only secret (secret env
    file, OpenBao); it is not part of config.js. enabled: False (default) =
    container stopped, unit removed, /opt/arrstack/cross-seed kept.
+   action: save (default) = only the matching .torrent files are written to
+   /opt/arrstack/cross-seed/cross-seeds, nothing touches qBittorrent — no
+   linking, so match_mode is forced to strict; inject = hardlink + add to
+   qBittorrent (link_dir, match_mode apply).
    exclude_older/exclude_recent_search: required by cross-seed as soon as it
    searches (no defaults without them: invalid config, restart loop);
    exclude_older must be 2-5x exclude_recent_search. #}
@@ -196,6 +200,7 @@
         'indexers': [],
         'prowlarr_api_key': '',
         'link_dir': '/media/torrents/cross-seed',
+        'action': 'save',
         'match_mode': 'flexible',
         'rss_cadence': '30 minutes',
         'search_cadence': '1 day',

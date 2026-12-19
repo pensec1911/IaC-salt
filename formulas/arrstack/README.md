@@ -122,10 +122,15 @@ Sonarr/Radarr still pick the releases — Recyclarr only maintains their setting
 Seeds a finished torrent a second time on another **private** tracker, from the same files
 (`cross-seed` daemon, `cross-seed.sls`). It lives in gluetun's namespace: qBittorrent
 (`127.0.0.1:8080`, the localhost login bypass — no password) and Prowlarr's Torznab feeds
-(`/<indexer id>/api`) are on localhost. A match is injected into qBittorrent as a new torrent
+(`/<indexer id>/api`) are on localhost. With `action: inject` a match is injected into qBittorrent as a new torrent
 (category `cross-seed-link`) over a **hardlink** in `/media/torrents/cross-seed` — same NFS
 dataset, so no extra space; the link dir is created as media (root is squashed). Nothing is
 published, no edge route, no homepage tile (daemon API on localhost only).
+
+Default `action: save`: a match only writes the tracker's `.torrent` to
+`/opt/arrstack/cross-seed/cross-seeds` (no linking, `strict` matching) — add it to qBittorrent by
+hand with the save path of the existing data, then recheck. Once the matches look right: `action: inject` in
+`pillar/arrstack.sls` (cross_seed) for the automatic hardlink + add.
 
 Turn on (`features.cross_seed` in `pillar/features.jinja`, then `/deploy arrstack`):
 
