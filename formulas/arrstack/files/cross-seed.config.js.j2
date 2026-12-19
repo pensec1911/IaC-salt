@@ -1,4 +1,6 @@
 {%- from "arrstack/map.jinja" import arrstack with context -%}
+{%- set cs = arrstack.cross_seed %}
+{%- set inject = cs.action == 'inject' %}
 {#- Managed by Salt (arrstack.cross-seed). Options per cross-seed v6
    (config.template.cjs). No secret in this file: the Prowlarr API key is
    the env var PROWLARR_APIKEY (secret env file of the container). #}
@@ -14,10 +16,16 @@ module.exports = {
 	// qBittorrent in the same network namespace: localhost bypasses the login.
 	torrentClients: ["qbittorrent:http://127.0.0.1:{{ arrstack.qbittorrent.webui_port }}"],
 	useClientTorrents: true,
-	action: "inject",
-	linkDirs: [{{ arrstack.cross_seed.link_dir | tojson }}],
+	// save: only write the .torrent files (outputDir) — no links, so strict matching.
+	// inject: hardlink the files and add the torrent to qBittorrent.
+	action: {{ cs.action | tojson }},
+{%- if inject %}
+	linkDirs: [{{ cs.link_dir | tojson }}],
 	linkType: "hardlink",
-	matchMode: {{ arrstack.cross_seed.match_mode | tojson }},
+	matchMode: {{ cs.match_mode | tojson }},
+{%- else %}
+	matchMode: "strict",
+{%- endif %}
 	rssCadence: {{ arrstack.cross_seed.rss_cadence | tojson }},
 	searchCadence: {{ arrstack.cross_seed.search_cadence | tojson }},
 	// Required for searching; excludeOlder must be 2-5x excludeRecentSearch.

@@ -106,7 +106,8 @@ arrstack:
       tag: "6.13.10"
       indexers: [5, 6]           # Prowlarr indexer ids
       # prowlarr_api_key: {{ salt['sdb.get']('sdb://osvault/homelab/data/prowlarr/api?api_key') | yaml_encode }}
-      link_dir: /media/torrents/cross-seed
+      action: save               # save = only write .torrent files; inject = hardlink + add to qBittorrent
+      link_dir: /media/torrents/cross-seed   # inject only
       match_mode: flexible       # strict | flexible | partial
       rss_cadence: 30 minutes
       search_cadence: 1 day
