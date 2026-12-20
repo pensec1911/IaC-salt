@@ -48,12 +48,12 @@ arrstack:
     # features.cross_seed (pillar/features.jinja); off = container stopped,
     # unit removed, data kept. The Prowlarr API key is only fetched while on
     # (OpenBao step: .claude/docs/secrets.md). indexers = Prowlarr indexer
-    # ids of the private trackers that allow cross-seeding (6 DreadVault,
-    # 5 DigitalCore) — never a public tracker.
+    # ids of the private trackers that allow cross-seeding (7 Darkpeers,
+    # 6 DreadVault, 5 DigitalCore) — never a public tracker.
     cross_seed:
       enabled: {{ features.cross_seed }}
 {%- if features.cross_seed %}
-      indexers: [5, 6]
+      indexers: [5, 6, 7]
       action: inject   # save = only write .torrent files (formula default); inject = hardlink + add to qBittorrent
       prowlarr_api_key: {{ salt['sdb.get']('sdb://osvault/homelab/data/prowlarr/api?api_key') | yaml_encode }}
 {%- endif %}
