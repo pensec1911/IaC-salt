@@ -147,6 +147,38 @@ Off: container stopped, units removed, `/opt/arrstack/cross-seed` (config, SQLit
 logs) kept and backed up (`pillar/backup.sls`). The links stay where they are; torrents already
 injected keep seeding in qBittorrent.
 
+## autobrr
+
+Grabs new **freeleech** releases from the trackers' IRC announce channels and hands them to
+qBittorrent (`autobrr.sls`, `features.autobrr`). Same namespace as the rest: IRC and the
+`.torrent` downloads go through the VPN, qBittorrent is on `127.0.0.1:8080` (localhost login
+bypass, no password). WebUI `:7474`, published by gluetun, edge route `autobrr` (forward auth),
+homepage tile in Downloads. Salt only runs the container: trackers, IRC keys, filters, the
+download client and autobrr's own login live in its SQLite DB / `config.toml` in
+`/opt/arrstack/autobrr` — backed up (container stopped for the nightly), no OpenBao entry.
+Salt does not touch `config.toml`: autobrr writes its session secret there on first start.
+
+**Manual, once** (UI, `https://autobrr.<domain>`):
+
+1. First visit: create the autobrr user (forward auth is in front, autobrr still asks for
+   its own login) — password into the password manager.
+2. Settings → Download clients → qBittorrent: host `127.0.0.1`, port `8080`, no user/password,
+   TLS off. Enable *Rules*: max active downloads 2–3, so Sonarr/Radarr aren't starved.
+3. qBittorrent: category `autobrr`, save path `/media/torrents/autobrr` (Sonarr/Radarr don't
+   watch it, Jellyfin never sees it). Seeding limits on it **no lower than each tracker's
+   hit-and-run minimum** — freeleech doesn't exempt from H&R.
+4. Settings → Indexers → add each tracker (Darkpeers, DigitalCore, DreadVault) with its RSS
+   key / passkey, enable IRC and enter the IRC account + key from the tracker's profile
+   (DigitalCore also needs the invite command). Trackers' rules: autodownloading allowed?
+5. One **filter** for all three indexers: *Freeleech* on, **Max downloads 2 per HOUR**, max
+   size ~15–20 GB, category/resolution as wanted, action: qBittorrent, category `autobrr`.
+   Max downloads counts per filter — one filter per tracker would triple the rate. 2/h is up to
+   48 torrents/day; they have to stay seeding (disk on the NAS, H&R), lower it if it piles up.
+
+Off (`features.autobrr` False): container stopped, unit removed, `/opt/arrstack/autobrr` kept;
+gluetun closes 7474 (restarts once). Port 7474 in IaC-opentofu `firewall.tf` stays or goes
+with it.
+
 ## slskd disabled
 
 > **Off since 2026-12-11** (not used).

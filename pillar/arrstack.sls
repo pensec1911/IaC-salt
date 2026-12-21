@@ -45,6 +45,12 @@ arrstack:
       web_password: {{ salt['sdb.get']('sdb://osvault/homelab/data/slskd/credentials?web_password') | yaml_encode }}
 {%- endif %}
 
+    # features.autobrr (pillar/features.jinja); off = container stopped, unit
+    # removed, data kept. Trackers, filters and the login are set in its UI
+    # (formulas/arrstack/README.md "autobrr") — nothing secret here.
+    autobrr:
+      enabled: {{ features.autobrr }}
+
     # features.cross_seed (pillar/features.jinja); off = container stopped,
     # unit removed, data kept. The Prowlarr API key is only fetched while on
     # (OpenBao step: .claude/docs/secrets.md). indexers = Prowlarr indexer

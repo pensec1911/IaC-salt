@@ -45,7 +45,7 @@
    verifying. Their APIs (Tofu, bao CLI) keep using the IP, which the
    Headscale policy allows for those ports.
 
-   wazuh, slskd, cyberchef/it-tools (toolbox): only while the feature is on
+   wazuh, slskd, autobrr, cyberchef/it-tools (toolbox): only while the feature is on
    (pillar/features.jinja).
 
    Not here: FRITZ!Box (DNS-rebind protection rejects foreign Host names) —
@@ -88,6 +88,9 @@
 {%- if features.toolbox %}
 {%-   do routes.append({'name': 'cyberchef', 'upstream': 'http://192.168.178.25:8081', 'auth': 'forward'}) %}
 {%-   do routes.append({'name': 'it-tools',  'upstream': 'http://192.168.178.25:8082', 'auth': 'forward'}) %}
+{%- endif %}
+{%- if features.autobrr %}
+{%-   do routes.append({'name': 'autobrr', 'upstream': 'http://192.168.178.22:7474', 'auth': 'forward'}) %}
 {%- endif %}
 {%- if features.wazuh %}
 {%-   do routes.append({'name': 'wazuh', 'upstream': 'https://192.168.178.27', 'auth': 'forward', 'tls_insecure': True}) %}
