@@ -113,3 +113,11 @@ arrstack:
       search_cadence: 1 day
       exclude_older: 2 weeks     # 2-5x exclude_recent_search
       exclude_recent_search: 3 days
+
+    # autobrr (IRC announce grabber, WebUI :7474 via gluetun). Default off (map.jinja);
+    # nothing secret — trackers/filters/login are set in its UI (README "autobrr").
+    autobrr:
+      enabled: true
+      tag: v1.93.0
+      port: 7474
+      log_level: INFO

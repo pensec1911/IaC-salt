@@ -53,6 +53,12 @@ homepage:
           href: {{ urls['qbittorrent'] }}
           icon: qbittorrent.png
           description: Torrents (via Proton VPN)
+{%- if features.autobrr %}
+        - name: autobrr
+          href: {{ urls['autobrr'] }}
+          icon: autobrr.png
+          description: Freeleech grabber (via Proton VPN)
+{%- endif %}
 {%- if features.slskd %}
         - name: slskd
           href: {{ urls['slskd'] }}

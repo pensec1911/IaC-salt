@@ -87,6 +87,7 @@ arrstack-gluetun-pf-down-script:
    The WireGuard key goes through the 0600 secret env file, not the unit. #}
 {%- set fw_ports = [arrstack.qbittorrent.webui_port, arrstack.sonarr.port, arrstack.radarr.port, arrstack.prowlarr.port, arrstack.bazarr.port] %}
 {%- if arrstack.slskd.enabled %}{% do fw_ports.append(arrstack.slskd.webui_port) %}{% endif %}
+{%- if arrstack.autobrr.enabled %}{% do fw_ports.append(arrstack.autobrr.port) %}{% endif %}
 {%- set env = {
     'VPN_SERVICE_PROVIDER': arrstack.gluetun.vpn_service_provider,
     'VPN_TYPE': arrstack.gluetun.vpn_type,

@@ -9,3 +9,4 @@ include:
   - arrstack.slskd
   - arrstack.recyclarr
   - arrstack.cross-seed
+  - arrstack.autobrr
